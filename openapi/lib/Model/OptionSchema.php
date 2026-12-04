@@ -13,9 +13,9 @@
 /**
  * GISL Compression API
  *
- * REST API for the GISL (Give It Smaller) file compression and processing service.  **Architecture:** - Upload files to get a `file_id` - Create workflows referencing uploaded files with operations (compress, thumbnail, image_watermark, text_watermark, merge, archive, convert, custom_luma, audio_overlay, audio_watermark) - Poll status, stream SSE events, or receive webhook callbacks - Download results per operation output  **Response envelope:** All mutation and query endpoints return `{ success: true, data: {...} }` on success and `{ success: false, error: \"...\", details: [...] }` on failure. Exceptions: `GET /api/operations/schema` returns raw JSON (per-tier private caching with ETag revalidation per ADR-0002 + I3), health probes return flat objects, and `POST /api/contact` returns 204 with no body.  **Availability metadata.** This spec uses the `x-availability` vendor extension as **decorative documentation only**. Per [ADR-0001](../docs/decisions/0001-contract-first-availability.md) §1.5, the runtime endpoint `GET /api/operations/schema` (ticket I3) is the authoritative source; the sidecar `availability.json` (ticket I3b) is the authoritative companion (generated, never hand-edited; CI cross-checks runtime ⇄ sidecar). SDKs MUST NOT depend on `x-availability` reaching generated code — code-generators that surface vendor extensions may emit it as documentation, but consumers read availability from the runtime endpoint, not from the generated bindings.  The 5-value vocabulary (`stable | beta | experimental | planned | deprecated`) is defined in the `AvailabilityValue` schema. See `schemas/FORMAT.md` §Availability Taxonomy for the operational rules (parser obligation: absent = stable; per-enum-value granularity is the `per_value_availability` primitive landed via ticket I17).  **Free-text string fields: `x-string-vocabulary` (ticket [`Q79yjcFF`](https://trello.com/c/Q79yjcFF)).** A `type: string` field with no `enum` that names example values says, as data, what a client may do with them (the same marker is used in the AsyncAPI document): - `open` — a vocabulary that grows. Each published value keeps its   meaning, the SET is not closed: switch on the values you know and   handle an unknown one as the generic case (e.g. `ErrorEnvelope.error`). - `advisory` — explanatory text. Display or log it; **never switch on   it** (e.g. `SseWorkflowTerminalData.reason`). - `none` — not a vocabulary at all (an expression or an identifier,   e.g. `OptionSchema.pattern`). A field whose description hedges with \"common values\" or \"free-form\" must carry the marker; a test enforces it.  **Localisation (per ticket [I26](https://trello.com/c/rcnqwgI4)).**  Error responses + paused/blocked workflow statuses carry a localised human-readable `message` alongside a stable, never-localised `message_key`. Machine-readable fields (`error`, enum values, status codes) stay canonical English.  - **Currently committed locales:** `en-GB` only (per ticket   [`4GKyuYo6`](https://trello.com/c/4GKyuYo6)). The I26 carrier   shape (`Accept-Language` + `Content-Language` + `Vary` headers +   `locale` envelope field + `message_key` + `message_params`) is   stable and exercised; the **catalog** of translated `message`   strings is en-GB-only at runtime today. Additional locales (e.g.   `pt-PT`) will be advertised by name when their catalogs ship —   the request/response carrier shape does NOT change when a new   locale lands. Treat unrequested locales as \"machine-code +   `message_key` path is committed; localised `message` prose is   not\" until this prose enumerates them by name. - **Request:** `Accept-Language` header per RFC 9110 §12.5.4 (q-value   negotiation supported). The server selects the best-match locale   from its supported list; falls back to `en-GB` when no match —   which, until additional catalogs land, is every non-`en-GB`   `Accept-Language`. - **Response:** `Content-Language: <locale>` echo on every localised   response; `Vary: Accept-Language` on every response (CDN/cache   correctness — different `Accept-Language` requests produce   different responses). `Vary` is emitted unconditionally so the   header contract does not flip when a second locale ships. - **Fallback locale:** `en-GB` (also the canonical locale for   `message_key` translations and English `message` prose). - **SDK guidance:** switch on `error` (machine code) for typed   error branches; surface `message_key` to client-side i18n   catalogs (SDK companion work tracked at X19, cross-repo);   display `message` for end-user UI; **never parse `message` for   control flow** — it changes per locale.  Carrier shape lives on `ErrorEnvelope` (envelope-level optional `message_key` + `message` + `locale` + `message_params`) and `ValidationErrorEnvelope` (also per-`details[]` entry). Existing 402 / 403 / 422 envelopes (`BalanceExhaustedResponse`, `FeatureNotAvailableResponse`, `FeatureTierRestrictedResponse`, `WorkflowPausedDetail`) inherit the convention.  **Upload thresholds (per tickets [u0ar7Yye](https://trello.com/c/u0ar7Yye) + [58nBQLWQ](https://trello.com/c/58nBQLWQ)).** Canonical upload constants (single-shot cap, multipart chunk size, multipart concurrency default, multipart first-chunk size) live on the `UploadThresholds` schema with `const:`-pinned values. SDK generators emit these as typed binding constants so frontend / API / SDKs reference one source of truth instead of hardcoding magic numbers. A runtime `GET /api/uploads/limits` endpoint for dynamic discovery (per-tier / per-environment overrides) is a deferred follow-up.
+ * REST API for the GISL (Give It Smaller) file compression and processing service.  **Architecture:** - Upload files to get a `file_id` - Create workflows referencing uploaded files with operations (compress, thumbnail, image_watermark, text_watermark, merge, archive, convert, custom_luma, audio_overlay, audio_watermark) - Poll status, stream SSE events, or receive webhook callbacks - Download results per operation output  **Response envelope:** All mutation and query endpoints return `{ success: true, data: {...} }` on success and `{ success: false, error: \"...\", details: [...] }` on failure. Exceptions: `GET /api/operations/schema` returns raw JSON (per-tier private caching with ETag revalidation per ADR-0002 + I3), health probes return flat objects, and `POST /api/contact` returns 204 with no body on success.  **Availability metadata.** This spec uses the `x-availability` vendor extension as **decorative documentation only**. Per [ADR-0001](../docs/decisions/0001-contract-first-availability.md) §1.5, the runtime endpoint `GET /api/operations/schema` (ticket I3) is the authoritative source; the sidecar `availability.json` (ticket I3b) is the authoritative companion (generated, never hand-edited; CI cross-checks runtime ⇄ sidecar). SDKs MUST NOT depend on `x-availability` reaching generated code — code-generators that surface vendor extensions may emit it as documentation, but consumers read availability from the runtime endpoint, not from the generated bindings.  The 5-value vocabulary (`stable | beta | experimental | planned | deprecated`) is defined in the `AvailabilityValue` schema. See `schemas/FORMAT.md` §Availability Taxonomy for the operational rules (parser obligation: absent = stable; per-enum-value granularity is the `per_value_availability` primitive landed via ticket I17).  **Free-text string fields: `x-string-vocabulary` (ticket [`Q79yjcFF`](https://trello.com/c/Q79yjcFF)).** A `type: string` field with no `enum` that names example values says, as data, what a client may do with them (the same marker is used in the AsyncAPI document): - `open` — a vocabulary that grows. Each published value keeps its   meaning, the SET is not closed: switch on the values you know and   handle an unknown one as the generic case (e.g. `ErrorEnvelope.error`). - `advisory` — explanatory text. Display or log it; **never switch on   it** (e.g. `SseWorkflowTerminalData.reason`). - `none` — not a vocabulary at all (an expression or an identifier,   e.g. `OptionSchema.pattern`). A field whose description hedges with \"common values\" or \"free-form\" must carry the marker; a test enforces it.  **Localisation (per ticket [I26](https://trello.com/c/rcnqwgI4)).**  Error responses + paused/blocked workflow statuses carry a localised human-readable `message` alongside a stable, never-localised `message_key`. Machine-readable fields (`error`, enum values, status codes) stay canonical English.  - **Currently committed locales:** `en-GB` only (per ticket   [`4GKyuYo6`](https://trello.com/c/4GKyuYo6)). The I26 carrier   shape (`Accept-Language` + `Content-Language` + `Vary` headers +   `locale` envelope field + `message_key` + `message_params`) is   stable and exercised; the **catalog** of translated `message`   strings is en-GB-only at runtime today. Additional locales (e.g.   `pt-PT`) will be advertised by name when their catalogs ship —   the request/response carrier shape does NOT change when a new   locale lands. Treat unrequested locales as \"machine-code +   `message_key` path is committed; localised `message` prose is   not\" until this prose enumerates them by name. - **Request:** `Accept-Language` header per RFC 9110 §12.5.4 (q-value   negotiation supported). The server selects the best-match locale   from its supported list; falls back to `en-GB` when no match —   which, until additional catalogs land, is every non-`en-GB`   `Accept-Language`. - **Response:** `Content-Language: <locale>` echo on every localised   response; `Vary: Accept-Language` on every response (CDN/cache   correctness — different `Accept-Language` requests produce   different responses). `Vary` is emitted unconditionally so the   header contract does not flip when a second locale ships. - **Fallback locale:** `en-GB` (also the canonical locale for   `message_key` translations and English `message` prose). - **SDK guidance:** switch on `error` (machine code) for typed   error branches; surface `message_key` to client-side i18n   catalogs (SDK companion work tracked at X19, cross-repo);   display `message` for end-user UI; **never parse `message` for   control flow** — it changes per locale.  Carrier shape lives on `ErrorEnvelope` (envelope-level optional `message_key` + `message` + `locale` + `message_params`) and `ValidationErrorEnvelope` (also per-`details[]` entry). Existing 402 / 403 / 422 envelopes (`BalanceExhaustedResponse`, `FeatureNotAvailableResponse`, `FeatureTierRestrictedResponse`, `WorkflowPausedDetail`) inherit the convention.  **Upload thresholds (per tickets [u0ar7Yye](https://trello.com/c/u0ar7Yye) + [58nBQLWQ](https://trello.com/c/58nBQLWQ)).** Canonical upload constants (single-shot cap, multipart chunk size, multipart concurrency default, multipart first-chunk size) live on the `UploadThresholds` schema with `const:`-pinned values. SDK generators emit these as typed binding constants so frontend / API / SDKs reference one source of truth instead of hardcoding magic numbers. A runtime `GET /api/uploads/limits` endpoint for dynamic discovery (per-tier / per-environment overrides) is a deferred follow-up.
  *
- * The version of the OpenAPI document: 2.251.0
+ * The version of the OpenAPI document: 2.255.0
  * Generated by: https://openapi-generator.tech
  * Generator version: 7.21.0
  */
@@ -70,6 +70,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => 'array<string,\Gisl\Generated\OpenApi\Model\PerValueAvailabilityEntry>',
         'per_value_constraints' => 'array<string,\Gisl\Generated\OpenApi\Model\OptionSchemaPerValueConstraintsValue>',
         'per_value_depends_on' => 'array<string,mixed>',
+        'default_by_container' => 'array<string,mixed>',
         'min' => 'float',
         'max' => 'float',
         'pattern' => 'string',
@@ -101,6 +102,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => null,
         'per_value_constraints' => null,
         'per_value_depends_on' => null,
+        'default_by_container' => null,
         'min' => null,
         'max' => null,
         'pattern' => null,
@@ -130,6 +132,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => false,
         'per_value_constraints' => false,
         'per_value_depends_on' => false,
+        'default_by_container' => false,
         'min' => false,
         'max' => false,
         'pattern' => false,
@@ -239,6 +242,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => 'per_value_availability',
         'per_value_constraints' => 'per_value_constraints',
         'per_value_depends_on' => 'per_value_depends_on',
+        'default_by_container' => 'default_by_container',
         'min' => 'min',
         'max' => 'max',
         'pattern' => 'pattern',
@@ -268,6 +272,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => 'setPerValueAvailability',
         'per_value_constraints' => 'setPerValueConstraints',
         'per_value_depends_on' => 'setPerValueDependsOn',
+        'default_by_container' => 'setDefaultByContainer',
         'min' => 'setMin',
         'max' => 'setMax',
         'pattern' => 'setPattern',
@@ -297,6 +302,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         'per_value_availability' => 'getPerValueAvailability',
         'per_value_constraints' => 'getPerValueConstraints',
         'per_value_depends_on' => 'getPerValueDependsOn',
+        'default_by_container' => 'getDefaultByContainer',
         'min' => 'getMin',
         'max' => 'getMax',
         'pattern' => 'getPattern',
@@ -430,6 +436,7 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('per_value_availability', $data ?? [], null);
         $this->setIfExists('per_value_constraints', $data ?? [], null);
         $this->setIfExists('per_value_depends_on', $data ?? [], null);
+        $this->setIfExists('default_by_container', $data ?? [], null);
         $this->setIfExists('min', $data ?? [], null);
         $this->setIfExists('max', $data ?? [], null);
         $this->setIfExists('pattern', $data ?? [], null);
@@ -859,6 +866,33 @@ class OptionSchema implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable per_value_depends_on cannot be null');
         }
         $this->container['per_value_depends_on'] = $per_value_depends_on;
+
+        return $this;
+    }
+
+    /**
+     * Gets default_by_container
+     *
+     * @return array<string,mixed>|null
+     */
+    public function getDefaultByContainer()
+    {
+        return $this->container['default_by_container'];
+    }
+
+    /**
+     * Sets default_by_container
+     *
+     * @param array<string,mixed>|null $default_by_container Enum options only. The RESOLVED default per output container: the value the server applies on that container when the option holds its schema `default` (omitted, or sent equal to it) and the container cannot carry that default. Keys are the resolved output containers: an explicit `output_format` other than `original`, else the input container (so `output_format: original` on WebM input resolves to webm). Values are members of the option's `values[]`, never the schema `default`, and never `planned`. A `copy` schema default keeps `copy` where the source stream is already carried by the container; the listed value is the re-encode target otherwise. The substitution is reported in `dropped_options` with `reason: container_incompatible_default` and `resolved_value` set to this value. A container not listed keeps the schema default, except `ogg`, which is not listed while its own resolution is a stable-flip prerequisite (so a missing ogg entry does not mean the schema default holds there). See `schemas/FORMAT.md` §Container-conditional defaults. Declared in the sidecar verbatim (additive, optional; not a breaking change). Shape verified by the contract tests (`tests/test_default_by_container.py`).
+     *
+     * @return self
+     */
+    public function setDefaultByContainer($default_by_container)
+    {
+        if (is_null($default_by_container)) {
+            throw new \InvalidArgumentException('non-nullable default_by_container cannot be null');
+        }
+        $this->container['default_by_container'] = $default_by_container;
 
         return $this;
     }

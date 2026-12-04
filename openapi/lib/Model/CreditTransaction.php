@@ -13,9 +13,9 @@
 /**
  * GISL Compression API
  *
- * REST API for the GISL (Give It Smaller) file compression and processing service.  **Architecture:** - Upload files to get a `file_id` - Create workflows referencing uploaded files with operations (compress, thumbnail, image_watermark, text_watermark, merge, archive, convert, custom_luma, audio_overlay, audio_watermark) - Poll status, stream SSE events, or receive webhook callbacks - Download results per operation output  **Response envelope:** All mutation and query endpoints return `{ success: true, data: {...} }` on success and `{ success: false, error: \"...\", details: [...] }` on failure. Exceptions: `GET /api/operations/schema` returns raw JSON (per-tier private caching with ETag revalidation per ADR-0002 + I3), health probes return flat objects, and `POST /api/contact` returns 204 with no body.  **Availability metadata.** This spec uses the `x-availability` vendor extension as **decorative documentation only**. Per [ADR-0001](../docs/decisions/0001-contract-first-availability.md) §1.5, the runtime endpoint `GET /api/operations/schema` (ticket I3) is the authoritative source; the sidecar `availability.json` (ticket I3b) is the authoritative companion (generated, never hand-edited; CI cross-checks runtime ⇄ sidecar). SDKs MUST NOT depend on `x-availability` reaching generated code — code-generators that surface vendor extensions may emit it as documentation, but consumers read availability from the runtime endpoint, not from the generated bindings.  The 5-value vocabulary (`stable | beta | experimental | planned | deprecated`) is defined in the `AvailabilityValue` schema. See `schemas/FORMAT.md` §Availability Taxonomy for the operational rules (parser obligation: absent = stable; per-enum-value granularity is the `per_value_availability` primitive landed via ticket I17).  **Free-text string fields: `x-string-vocabulary` (ticket [`Q79yjcFF`](https://trello.com/c/Q79yjcFF)).** A `type: string` field with no `enum` that names example values says, as data, what a client may do with them (the same marker is used in the AsyncAPI document): - `open` — a vocabulary that grows. Each published value keeps its   meaning, the SET is not closed: switch on the values you know and   handle an unknown one as the generic case (e.g. `ErrorEnvelope.error`). - `advisory` — explanatory text. Display or log it; **never switch on   it** (e.g. `SseWorkflowTerminalData.reason`). - `none` — not a vocabulary at all (an expression or an identifier,   e.g. `OptionSchema.pattern`). A field whose description hedges with \"common values\" or \"free-form\" must carry the marker; a test enforces it.  **Localisation (per ticket [I26](https://trello.com/c/rcnqwgI4)).**  Error responses + paused/blocked workflow statuses carry a localised human-readable `message` alongside a stable, never-localised `message_key`. Machine-readable fields (`error`, enum values, status codes) stay canonical English.  - **Currently committed locales:** `en-GB` only (per ticket   [`4GKyuYo6`](https://trello.com/c/4GKyuYo6)). The I26 carrier   shape (`Accept-Language` + `Content-Language` + `Vary` headers +   `locale` envelope field + `message_key` + `message_params`) is   stable and exercised; the **catalog** of translated `message`   strings is en-GB-only at runtime today. Additional locales (e.g.   `pt-PT`) will be advertised by name when their catalogs ship —   the request/response carrier shape does NOT change when a new   locale lands. Treat unrequested locales as \"machine-code +   `message_key` path is committed; localised `message` prose is   not\" until this prose enumerates them by name. - **Request:** `Accept-Language` header per RFC 9110 §12.5.4 (q-value   negotiation supported). The server selects the best-match locale   from its supported list; falls back to `en-GB` when no match —   which, until additional catalogs land, is every non-`en-GB`   `Accept-Language`. - **Response:** `Content-Language: <locale>` echo on every localised   response; `Vary: Accept-Language` on every response (CDN/cache   correctness — different `Accept-Language` requests produce   different responses). `Vary` is emitted unconditionally so the   header contract does not flip when a second locale ships. - **Fallback locale:** `en-GB` (also the canonical locale for   `message_key` translations and English `message` prose). - **SDK guidance:** switch on `error` (machine code) for typed   error branches; surface `message_key` to client-side i18n   catalogs (SDK companion work tracked at X19, cross-repo);   display `message` for end-user UI; **never parse `message` for   control flow** — it changes per locale.  Carrier shape lives on `ErrorEnvelope` (envelope-level optional `message_key` + `message` + `locale` + `message_params`) and `ValidationErrorEnvelope` (also per-`details[]` entry). Existing 402 / 403 / 422 envelopes (`BalanceExhaustedResponse`, `FeatureNotAvailableResponse`, `FeatureTierRestrictedResponse`, `WorkflowPausedDetail`) inherit the convention.  **Upload thresholds (per tickets [u0ar7Yye](https://trello.com/c/u0ar7Yye) + [58nBQLWQ](https://trello.com/c/58nBQLWQ)).** Canonical upload constants (single-shot cap, multipart chunk size, multipart concurrency default, multipart first-chunk size) live on the `UploadThresholds` schema with `const:`-pinned values. SDK generators emit these as typed binding constants so frontend / API / SDKs reference one source of truth instead of hardcoding magic numbers. A runtime `GET /api/uploads/limits` endpoint for dynamic discovery (per-tier / per-environment overrides) is a deferred follow-up.
+ * REST API for the GISL (Give It Smaller) file compression and processing service.  **Architecture:** - Upload files to get a `file_id` - Create workflows referencing uploaded files with operations (compress, thumbnail, image_watermark, text_watermark, merge, archive, convert, custom_luma, audio_overlay, audio_watermark) - Poll status, stream SSE events, or receive webhook callbacks - Download results per operation output  **Response envelope:** All mutation and query endpoints return `{ success: true, data: {...} }` on success and `{ success: false, error: \"...\", details: [...] }` on failure. Exceptions: `GET /api/operations/schema` returns raw JSON (per-tier private caching with ETag revalidation per ADR-0002 + I3), health probes return flat objects, and `POST /api/contact` returns 204 with no body on success.  **Availability metadata.** This spec uses the `x-availability` vendor extension as **decorative documentation only**. Per [ADR-0001](../docs/decisions/0001-contract-first-availability.md) §1.5, the runtime endpoint `GET /api/operations/schema` (ticket I3) is the authoritative source; the sidecar `availability.json` (ticket I3b) is the authoritative companion (generated, never hand-edited; CI cross-checks runtime ⇄ sidecar). SDKs MUST NOT depend on `x-availability` reaching generated code — code-generators that surface vendor extensions may emit it as documentation, but consumers read availability from the runtime endpoint, not from the generated bindings.  The 5-value vocabulary (`stable | beta | experimental | planned | deprecated`) is defined in the `AvailabilityValue` schema. See `schemas/FORMAT.md` §Availability Taxonomy for the operational rules (parser obligation: absent = stable; per-enum-value granularity is the `per_value_availability` primitive landed via ticket I17).  **Free-text string fields: `x-string-vocabulary` (ticket [`Q79yjcFF`](https://trello.com/c/Q79yjcFF)).** A `type: string` field with no `enum` that names example values says, as data, what a client may do with them (the same marker is used in the AsyncAPI document): - `open` — a vocabulary that grows. Each published value keeps its   meaning, the SET is not closed: switch on the values you know and   handle an unknown one as the generic case (e.g. `ErrorEnvelope.error`). - `advisory` — explanatory text. Display or log it; **never switch on   it** (e.g. `SseWorkflowTerminalData.reason`). - `none` — not a vocabulary at all (an expression or an identifier,   e.g. `OptionSchema.pattern`). A field whose description hedges with \"common values\" or \"free-form\" must carry the marker; a test enforces it.  **Localisation (per ticket [I26](https://trello.com/c/rcnqwgI4)).**  Error responses + paused/blocked workflow statuses carry a localised human-readable `message` alongside a stable, never-localised `message_key`. Machine-readable fields (`error`, enum values, status codes) stay canonical English.  - **Currently committed locales:** `en-GB` only (per ticket   [`4GKyuYo6`](https://trello.com/c/4GKyuYo6)). The I26 carrier   shape (`Accept-Language` + `Content-Language` + `Vary` headers +   `locale` envelope field + `message_key` + `message_params`) is   stable and exercised; the **catalog** of translated `message`   strings is en-GB-only at runtime today. Additional locales (e.g.   `pt-PT`) will be advertised by name when their catalogs ship —   the request/response carrier shape does NOT change when a new   locale lands. Treat unrequested locales as \"machine-code +   `message_key` path is committed; localised `message` prose is   not\" until this prose enumerates them by name. - **Request:** `Accept-Language` header per RFC 9110 §12.5.4 (q-value   negotiation supported). The server selects the best-match locale   from its supported list; falls back to `en-GB` when no match —   which, until additional catalogs land, is every non-`en-GB`   `Accept-Language`. - **Response:** `Content-Language: <locale>` echo on every localised   response; `Vary: Accept-Language` on every response (CDN/cache   correctness — different `Accept-Language` requests produce   different responses). `Vary` is emitted unconditionally so the   header contract does not flip when a second locale ships. - **Fallback locale:** `en-GB` (also the canonical locale for   `message_key` translations and English `message` prose). - **SDK guidance:** switch on `error` (machine code) for typed   error branches; surface `message_key` to client-side i18n   catalogs (SDK companion work tracked at X19, cross-repo);   display `message` for end-user UI; **never parse `message` for   control flow** — it changes per locale.  Carrier shape lives on `ErrorEnvelope` (envelope-level optional `message_key` + `message` + `locale` + `message_params`) and `ValidationErrorEnvelope` (also per-`details[]` entry). Existing 402 / 403 / 422 envelopes (`BalanceExhaustedResponse`, `FeatureNotAvailableResponse`, `FeatureTierRestrictedResponse`, `WorkflowPausedDetail`) inherit the convention.  **Upload thresholds (per tickets [u0ar7Yye](https://trello.com/c/u0ar7Yye) + [58nBQLWQ](https://trello.com/c/58nBQLWQ)).** Canonical upload constants (single-shot cap, multipart chunk size, multipart concurrency default, multipart first-chunk size) live on the `UploadThresholds` schema with `const:`-pinned values. SDK generators emit these as typed binding constants so frontend / API / SDKs reference one source of truth instead of hardcoding magic numbers. A runtime `GET /api/uploads/limits` endpoint for dynamic discovery (per-tier / per-environment overrides) is a deferred follow-up.
  *
- * The version of the OpenAPI document: 2.251.0
+ * The version of the OpenAPI document: 2.255.0
  * Generated by: https://openapi-generator.tech
  * Generator version: 7.21.0
  */
@@ -129,13 +129,13 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
         'monthly_balance_after' => false,
         'purchased_balance_before' => false,
         'purchased_balance_after' => false,
-        'source_bucket' => false,
+        'source_bucket' => true,
         'monthly_amount' => true,
         'purchased_amount' => true,
-        'pricing_version' => false,
+        'pricing_version' => true,
         'description' => false,
-        'reference_type' => false,
-        'reference_id' => false,
+        'reference_type' => true,
+        'reference_id' => true,
         'created_at' => false,
         'state' => true,
         'state_changed_at' => true,
@@ -470,7 +470,7 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
             $invalidProperties[] = "invalid value for 'purchased_balance_after', must be bigger than or equal to 0.";
         }
 
-        if ($this->container['source_bucket'] === null) {
+        if ($this->container['source_bucket'] === null && !$this->isNullableSetToNull('source_bucket')) {
             $invalidProperties[] = "'source_bucket' can't be null";
         }
         if ($this->container['monthly_amount'] === null && !$this->isNullableSetToNull('monthly_amount')) {
@@ -479,16 +479,16 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
         if ($this->container['purchased_amount'] === null && !$this->isNullableSetToNull('purchased_amount')) {
             $invalidProperties[] = "'purchased_amount' can't be null";
         }
-        if ($this->container['pricing_version'] === null) {
+        if ($this->container['pricing_version'] === null && !$this->isNullableSetToNull('pricing_version')) {
             $invalidProperties[] = "'pricing_version' can't be null";
         }
         if ($this->container['description'] === null) {
             $invalidProperties[] = "'description' can't be null";
         }
-        if ($this->container['reference_type'] === null) {
+        if ($this->container['reference_type'] === null && !$this->isNullableSetToNull('reference_type')) {
             $invalidProperties[] = "'reference_type' can't be null";
         }
-        if ($this->container['reference_id'] === null) {
+        if ($this->container['reference_id'] === null && !$this->isNullableSetToNull('reference_id')) {
             $invalidProperties[] = "'reference_id' can't be null";
         }
         if ($this->container['created_at'] === null) {
@@ -734,7 +734,7 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Gets source_bucket
      *
-     * @return \Gisl\Generated\OpenApi\Model\CreditTransactionSourceBucket
+     * @return \Gisl\Generated\OpenApi\Model\CreditTransactionSourceBucket|null
      */
     public function getSourceBucket()
     {
@@ -744,14 +744,21 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets source_bucket
      *
-     * @param \Gisl\Generated\OpenApi\Model\CreditTransactionSourceBucket $source_bucket source_bucket
+     * @param \Gisl\Generated\OpenApi\Model\CreditTransactionSourceBucket|null $source_bucket source_bucket
      *
      * @return self
      */
     public function setSourceBucket($source_bucket)
     {
         if (is_null($source_bucket)) {
-            throw new \InvalidArgumentException('non-nullable source_bucket cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'source_bucket');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('source_bucket', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['source_bucket'] = $source_bucket;
 
@@ -829,7 +836,7 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Gets pricing_version
      *
-     * @return string
+     * @return string|null
      */
     public function getPricingVersion()
     {
@@ -839,14 +846,21 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets pricing_version
      *
-     * @param string $pricing_version Pricing-table version applied to this transaction. Free-form string (server emits a semver-shaped or date-shaped tag — e.g. `v3.2.0` or `2026-04-01`); SDKs MUST treat opaque. Stable across the transaction's lifetime; refund rows carry the same `pricing_version` as the original reservation so credit/debit reconciliation is deterministic.
+     * @param string|null $pricing_version Pricing-table version applied to this transaction. Free-form string (server emits a semver-shaped or date-shaped tag — e.g. `v3.2.0` or `2026-04-01`); SDKs MUST treat opaque. Stable across the transaction's lifetime; refund rows carry the same `pricing_version` as the original reservation so credit/debit reconciliation is deterministic.  `null` on every row no pricing table priced: `grant`, `adjustment`, `overdraft_repayment` and `deduction`. Only a `reservation` row is stamped, and its release / refund rows inherit that value. Also `null` on rows written before the API stored a pricing version (no backfill: the version those charges were booked under is not known).
      *
      * @return self
      */
     public function setPricingVersion($pricing_version)
     {
         if (is_null($pricing_version)) {
-            throw new \InvalidArgumentException('non-nullable pricing_version cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'pricing_version');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('pricing_version', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['pricing_version'] = $pricing_version;
 
@@ -883,7 +897,7 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Gets reference_type
      *
-     * @return string
+     * @return string|null
      */
     public function getReferenceType()
     {
@@ -893,14 +907,21 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets reference_type
      *
-     * @param string $reference_type What the transaction references. Free-form string. Values the API emits for workflow credits: `workflow_reservation` (the debit), `workflow_reservation_release`, `workflow_pause_release`, `workflow_expiry_release` and `workflow_settle_refund` (credits returned); `stripe_checkout_session` for a credit-pack purchase. Match on this field, not on `type`, to tell a release from a settle refund.
+     * @param string|null $reference_type What the transaction references. Free-form string. Values the API emits for workflow credits: `workflow_reservation` (the debit), `workflow_reservation_release`, `workflow_pause_release`, `workflow_expiry_release` and `workflow_settle_refund` (credits returned); `stripe_checkout_session` for a credit-pack purchase. Match on this field, not on `type`, to tell a release from a settle refund.  `null` when the row references nothing: `grant` and `overdraft_repayment` rows, an admin `adjustment`, and a pack-purchase `adjustment` whose provider callback carried no session id (see `reference_id`).
      *
      * @return self
      */
     public function setReferenceType($reference_type)
     {
         if (is_null($reference_type)) {
-            throw new \InvalidArgumentException('non-nullable reference_type cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'reference_type');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('reference_type', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['reference_type'] = $reference_type;
 
@@ -910,7 +931,7 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Gets reference_id
      *
-     * @return string
+     * @return string|null
      */
     public function getReferenceId()
     {
@@ -920,14 +941,21 @@ class CreditTransaction implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets reference_id
      *
-     * @param string $reference_id Identifier of the referenced entity. Typically a UUID v7 for `workflow` references; other reference types may use non-UUID identifiers and this is NOT constrained to `UuidV7`.  🔴 **FOR A CREDIT-PACK PURCHASE THIS IS THE CHECKOUT SESSION ID (`cs_...`) — THE IDENTIFIER THE CLIENT ACTUALLY HOLDS**, paired with a `reference_type` of `stripe_checkout_session`. It is returned as `BillingCheckoutSession.session_id` when the session is created, and it is the handle that makes the asynchronous credit grant observable. See `POST /api/billing/checkout`.  🔴 **THE ROW IS AN `adjustment`, NOT A `top_up`.** Filter on `reference_type` — not on `type` — or the poll described on checkout matches nothing.  ⚠️ **Populated only when the provider callback carries a session id.** It is written straight from that callback, so a callback without one leaves both `reference_type` and `reference_id` `null` rather than inventing a correlator. Treat absence as \"not correlatable\", never as \"not granted\".  ⚠️ **This description previously named a Stripe PAYMENT INTENT id.** A client never receives one — checkout returns `checkout_url` and `session_id` and nothing else — so the only correlator this contract named was one the caller could not obtain.  ⚠️ **AND IT THEN SAID THE PACK PATH LEFT THIS FIELD EMPTY \"until the session id is wired through\".** It is wired: measured on `compression_api` `origin/main` (`8c136261`), `CheckoutSessionCompletedHandler::fulfillPack` passes `referenceType: 'stripe_checkout_session'` and `referenceId: $sessionId`. Both values reach the wire through `GetCreditUsageQueryHandler`. **A stale \"not yet\" retires a shipped capability and nothing detects it** — the claim reads as caution, and a client that believes it stops looking.
+     * @param string|null $reference_id `null` when the row references nothing: the cases listed on `reference_type`.  Identifier of the referenced entity. Typically a UUID v7 for `workflow` references; other reference types may use non-UUID identifiers and this is NOT constrained to `UuidV7`.  🔴 **FOR A CREDIT-PACK PURCHASE THIS IS THE CHECKOUT SESSION ID (`cs_...`) — THE IDENTIFIER THE CLIENT ACTUALLY HOLDS**, paired with a `reference_type` of `stripe_checkout_session`. It is returned as `BillingCheckoutSession.session_id` when the session is created, and it is the handle that makes the asynchronous credit grant observable. See `POST /api/billing/checkout`.  🔴 **THE ROW IS AN `adjustment`, NOT A `top_up`.** Filter on `reference_type` — not on `type` — or the poll described on checkout matches nothing.  ⚠️ **Populated only when the provider callback carries a session id.** It is written straight from that callback, so a callback without one leaves both `reference_type` and `reference_id` `null` rather than inventing a correlator. Treat absence as \"not correlatable\", never as \"not granted\".  ⚠️ **This description previously named a Stripe PAYMENT INTENT id.** A client never receives one — checkout returns `checkout_url` and `session_id` and nothing else — so the only correlator this contract named was one the caller could not obtain.  ⚠️ **AND IT THEN SAID THE PACK PATH LEFT THIS FIELD EMPTY \"until the session id is wired through\".** It is wired: measured on `compression_api` `origin/main` (`8c136261`), `CheckoutSessionCompletedHandler::fulfillPack` passes `referenceType: 'stripe_checkout_session'` and `referenceId: $sessionId`. Both values reach the wire through `GetCreditUsageQueryHandler`. **A stale \"not yet\" retires a shipped capability and nothing detects it** — the claim reads as caution, and a client that believes it stops looking.
      *
      * @return self
      */
     public function setReferenceId($reference_id)
     {
         if (is_null($reference_id)) {
-            throw new \InvalidArgumentException('non-nullable reference_id cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'reference_id');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('reference_id', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['reference_id'] = $reference_id;
 

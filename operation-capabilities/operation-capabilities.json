@@ -668,7 +668,7 @@
         {
           "availability": "stable",
           "constraint_id": "image_watermark.overlays_vs_flat_options",
-          "message": "`overlays[]` (multi-overlay) is mutually exclusive with the flat single-overlay options (anchor / margin_x / margin_y / opacity / overlay_width) \u2014 set one mode, not both.",
+          "message": "`overlays[]` (multi-overlay) is mutually exclusive with the flat single-overlay options (anchor / margin_x / margin_y / opacity / overlay_width) set to a non-default value \u2014 set one mode, not both.",
           "when": {
             "all": [
               {
@@ -678,20 +678,60 @@
               {
                 "any": [
                   {
-                    "field": "image_watermark.anchor",
-                    "isSet": true
+                    "all": [
+                      {
+                        "field": "image_watermark.anchor",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": "bottom_right",
+                          "field": "image_watermark.anchor"
+                        }
+                      }
+                    ]
                   },
                   {
-                    "field": "image_watermark.margin_x",
-                    "isSet": true
+                    "all": [
+                      {
+                        "field": "image_watermark.margin_x",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": "0px",
+                          "field": "image_watermark.margin_x"
+                        }
+                      }
+                    ]
                   },
                   {
-                    "field": "image_watermark.margin_y",
-                    "isSet": true
+                    "all": [
+                      {
+                        "field": "image_watermark.margin_y",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": "0px",
+                          "field": "image_watermark.margin_y"
+                        }
+                      }
+                    ]
                   },
                   {
-                    "field": "image_watermark.opacity",
-                    "isSet": true
+                    "all": [
+                      {
+                        "field": "image_watermark.opacity",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": 0.5,
+                          "field": "image_watermark.opacity"
+                        }
+                      }
+                    ]
                   },
                   {
                     "field": "image_watermark.overlay_width",
@@ -1030,5 +1070,5 @@
       "isAnimated": "maybe"
     }
   },
-  "schema_version": "2.251.0"
+  "schema_version": "2.255.0"
 }
