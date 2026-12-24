@@ -156,6 +156,158 @@
         },
         {
           "availability": "stable",
+          "constraint_id": "compress.image.resize.optimiser_knob",
+          "message": "Resizing an image while keeping its format cannot be combined with an optimiser setting changed from its default. Leave that setting at its default, or compress without resizing.",
+          "when": {
+            "all": [
+              {
+                "equals": "image",
+                "field": "input_mime_group"
+              },
+              {
+                "any": [
+                  {
+                    "not": {
+                      "field": "output_format",
+                      "isSet": true
+                    }
+                  },
+                  {
+                    "equals": "original",
+                    "field": "output_format"
+                  },
+                  {
+                    "all": [
+                      {
+                        "equals": "webp",
+                        "field": "output_format"
+                      },
+                      {
+                        "equals": "image/webp",
+                        "field": "input_mime"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "field": "compress.width",
+                    "isSet": true
+                  },
+                  {
+                    "field": "compress.height",
+                    "isSet": true
+                  }
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "field": "compress.encoding_mode",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": "quality",
+                          "field": "compress.encoding_mode"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "compress.metadata",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": "strip",
+                          "field": "compress.metadata"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "compress.progressive",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": true,
+                          "field": "compress.progressive"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "compress.lossless",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": false,
+                          "field": "compress.lossless"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "compress.avif_speed",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": 4,
+                          "field": "compress.avif_speed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "field": "compress.chroma_subsampling",
+                    "isSet": true
+                  },
+                  {
+                    "all": [
+                      {
+                        "field": "input_mime",
+                        "in": [
+                          "image/png",
+                          "image/gif",
+                          "image/tiff"
+                        ]
+                      },
+                      {
+                        "field": "compress.quality",
+                        "isSet": true
+                      },
+                      {
+                        "not": {
+                          "equals": 80,
+                          "field": "compress.quality"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "wire_code": "feature_not_available"
+        },
+        {
+          "availability": "stable",
           "constraint_id": "compress.audio.format_facade.knob",
           "message": "channels, sample_rate, normalize and trim are not available when compress changes the audio format. Use output_format original, or a convert operation.",
           "when": {
@@ -963,7 +1115,7 @@
       "accepts": [
         "video"
       ],
-      "availability": "planned",
+      "availability": "beta",
       "input": {
         "model": "single"
       },
@@ -976,7 +1128,7 @@
       "accepts": [
         "video"
       ],
-      "availability": "planned",
+      "availability": "beta",
       "input": {
         "max": 2,
         "min": 2,
@@ -1070,5 +1222,5 @@
       "isAnimated": "maybe"
     }
   },
-  "schema_version": "2.255.0"
+  "schema_version": "2.258.0"
 }

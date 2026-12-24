@@ -9,10 +9,10 @@ namespace Gisl\Generated\Operations;
 final class MergeVideoOptions
 {
     public function __construct(
+        public readonly MergeVideoOutputType $output_type = MergeVideoOutputType::Video,
         public readonly MergeVideoTransition $transition = MergeVideoTransition::None,
         public readonly bool $normalize_audio = false,
         public readonly MergeVideoReEncodeMode $re_encode_mode = MergeVideoReEncodeMode::Auto,
-        public readonly ?MergeVideoOutputType $output_type = null,
         public readonly ?float $crossfade_duration = null,
         public readonly ?MergeVideoCodec $codec = null,
         public readonly ?int $crf = null,

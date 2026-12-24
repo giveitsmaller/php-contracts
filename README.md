@@ -5,8 +5,8 @@
 
 | | |
 |---|---|
-| Package version | `0.104.0` |
-| Generated from spec | **`v2.255.0`** |
+| Package version | `0.105.0` |
+| Generated from spec | **`v2.258.0`** |
 
 ## Two version lines, and they are not comparable
 

@@ -1,6 +1,6 @@
 {
   "capabilities_profile": "baseline",
-  "capabilities_version": 297,
+  "capabilities_version": 304,
   "endpoints": {
     "DELETE /api/auth/account": {
       "auth": "required",
@@ -756,7 +756,7 @@
     "audio_to_video": {
       "availability": "planned",
       "default": false,
-      "description": "Produce a video from an audio input plus an OPTIONAL still image\noverlay. Use cases: podcast \u2192 YouTube uploads, audio-only tracks\nthat need a video container for platforms requiring it, branded\naudio releases with a static cover image.\n\n**Role asymmetry.** First role-based operation on the contract\nwith an OPTIONAL role \u2014 REQUIRED `base` (audio source) +\nOPTIONAL `overlay` (still image, 0..1). When `overlay` is\nomitted, the video uses a solid `background_color`. The\nmachine-readable cardinality lives in `per_role_cardinality`\non this schema.\n\n**Input vs output asymmetry.** The single `mime_groups.audio`\nblock keys the INPUT MIME family (the `base` role input is\naudio). The OUTPUT is always video \u2014 `output_format` controls\nthe container; `mime_groups` is NOT the output type. Mirrors\nthe `audio_overlay.video` group pattern (input-keyed).\n\nRe-encode required (audio \u2192 video composition always re-encodes).\nA lower framerate plus still-image tuning keeps file size tiny\nwhen the overlay is a still image (the common case).\n\n`availability: planned` \u2014 withdrawn 2026-09-15. The measured encode cost\n(a per-second rate PLUS A FIXED COST) puts the advertised PT2H at more than\ntwice the 900 s Lambda platform maximum. \u26a0\ufe0f The fixed cost is not a rounding\ndetail: dropping it moves the in-flight boundary by tens of seconds. The\nfigures are in the CHANGELOG entry for 2.203.0, derived and tested from the\ndivergence register (6gdvD3yZ). Workflow-create returns `feature_not_available` (422).\n\n\u26a0\ufe0f An already-accepted workflow is NOT cancelled \u2014 availability is checked at\ncreate \u2014 and it is NOT thereby doomed. \u26d4 DO NOT READ THIS AS \"in-flight work\nfails\": the 60 s and 120 s cells behind this withdrawal both COMPLETED WITH\nOUTPUT, which is precisely why the evidence is arithmetic rather than a kill.\nWhat fails is an accepted workflow whose OUTPUT DURATION exceeds the derived ceiling (`evidence.derived.ceiling_s` in the register)\n\u26a0\ufe0f ON THE INPUT THE RATE WAS MEASURED WITH \u2014 a real photographic 1080p STILL\nplus looped real audio \u2014 the point at which the measured rate plus the fixed\ncost reaches the SERVED cap (the worker's 600 s times the register's\n`headroom`, kikOfB6G), not the raw cap. The still's resolution no longer drives\nthe time: since the worker fits the still ONCE (lambdas 5pWDD20e, 2026-10-06), a\n4K still measures within 2% of a 1080p one, so the short_form ceiling below is\nset by the slowest OUTPUT resolution measured. Measured figures and the conditions for re-listing are in the\nCHANGELOG entry for 2.203.0 \u2014 the only one of the two records that is\nPUBLISHED (`schemas/manifest-divergence-register.yaml` is working material\nfor the drift gate and is not in the npm tarball).\n",
+      "description": "Produce a video from an audio input plus an OPTIONAL still image\noverlay. Use cases: podcast \u2192 YouTube uploads, audio-only tracks\nthat need a video container for platforms requiring it, branded\naudio releases with a static cover image.\n\n**Role asymmetry.** First role-based operation on the contract\nwith an OPTIONAL role \u2014 REQUIRED `base` (audio source) +\nOPTIONAL `overlay` (still image, 0..1). When `overlay` is\nomitted, the video uses a solid `background_color`. The\nmachine-readable cardinality lives in `per_role_cardinality`\non this schema.\n\n**Overlay types.** The `overlay` must be a still `image/png`,\n`image/jpeg` or a non-animated `image/webp`. The worker reads the\noverlay's first bytes and refuses any other type, and an animated\nWebP, with `invalid_format` before it encodes anything. The API\nchecks the role counts at create, not the overlay's type, so\nanother image type is accepted at create and then fails.\n\n**Input vs output asymmetry.** The single `mime_groups.audio`\nblock keys the INPUT MIME family (the `base` role input is\naudio). The OUTPUT is always video \u2014 `output_format` controls\nthe container; `mime_groups` is NOT the output type. Mirrors\nthe `audio_overlay.video` group pattern (input-keyed).\n\nRe-encode required (audio \u2192 video composition always re-encodes).\nA lower framerate plus still-image tuning keeps file size tiny\nwhen the overlay is a still image (the common case).\n\n`availability: planned` \u2014 withdrawn 2026-09-15. The measured encode cost\n(a per-second rate PLUS A FIXED COST) puts the advertised PT2H at more than\ntwice the 900 s Lambda platform maximum. \u26a0\ufe0f The fixed cost is not a rounding\ndetail: dropping it moves the in-flight boundary by tens of seconds. The\nfigures are in the CHANGELOG entry for 2.203.0, derived and tested from the\ndivergence register (6gdvD3yZ). Workflow-create returns `feature_not_available` (422).\n\n\u26a0\ufe0f An already-accepted workflow is NOT cancelled \u2014 availability is checked at\ncreate \u2014 and it is NOT thereby doomed. \u26d4 DO NOT READ THIS AS \"in-flight work\nfails\": the 60 s and 120 s cells behind this withdrawal both COMPLETED WITH\nOUTPUT, which is precisely why the evidence is arithmetic rather than a kill.\nWhat fails is an accepted workflow whose OUTPUT DURATION exceeds the derived ceiling (`evidence.derived.ceiling_s` in the register)\n\u26a0\ufe0f ON THE INPUT THE RATE WAS MEASURED WITH \u2014 a real photographic 1080p STILL\nplus looped real audio \u2014 the point at which the measured rate plus the fixed\ncost reaches the SERVED cap (the worker's 600 s times the register's\n`headroom`, kikOfB6G), not the raw cap. The still's resolution no longer drives\nthe time: since the worker fits the still ONCE (lambdas 5pWDD20e, 2026-10-06), a\n4K still measures within 2% of a 1080p one, so the short_form ceiling below is\nset by the slowest OUTPUT resolution measured. Measured figures and the conditions for re-listing are in the\nCHANGELOG entry for 2.203.0 \u2014 the only one of the two records that is\nPUBLISHED (`schemas/manifest-divergence-register.yaml` is working material\nfor the drift gate and is not in the npm tarball).\n",
       "input_model": "multi",
       "max_inputs": 2,
       "mime_groups": {
@@ -2126,7 +2126,7 @@
               "default_by_container": {
                 "webm": "vp9"
               },
-              "description": "Video codec. h264 = widest compatibility, h265/av1 = better compression but slower. The default (h264) is the MP4/MOV standard and is CONTAINER-CONDITIONAL against the RESOLVED output container (the explicit `output_format` if set, else the input container): for a container that cannot carry it (e.g. WebM, which carries VP8/VP9/AV1) the server resolves a container-valid codec (WebM -> vp9). A DEFAULT value is never rejected \u2014 including an explicit `output_format: webm` left at the default `h264` (resolves to vp9, not rejected). A value equal to the default counts as the default even when sent, and the substitution is reported in dropped_options. Only a NON-default codec the container cannot carry is rejected (e.g. h265 on WebM).",
+              "description": "Video codec. h264 = widest compatibility, h265/av1 = better compression but slower. Which codecs an output takes depends on its container (the explicit `output_format` if set, else the input's container): MP4 takes h264, h265 or av1; MOV takes h264 or h265; WebM takes vp9 or av1. The default, h264, is the MP4/MOV standard. On a WebM output h264 never reaches the encoder: the server replaces it with vp9 and reports the substitution in dropped_options (reason container_incompatible_default), whether h264 was sent or left at the default, because a value equal to the default counts as the default. Any other codec the container cannot take is rejected with invalid_options (for example h265 on WebM). So offer vp9 and av1 for a WebM output, not h264.",
               "type": "enum",
               "values": [
                 "h264",
@@ -2203,7 +2203,7 @@
             },
             "output_format": {
               "default": "original",
-              "description": "Output container. original = keep the input container (default, same-format compression). Other values change the container as part of the same job, keeping the size cap. When set, the RESOLVED target container determines the valid codec/audio_codec/faststart sets \u2014 an absent or default-equal value (sent equal to its default counts as the default) resolves to a container-valid one (e.g. webm -> vp9), is never rejected, and is reported in dropped_options; only a NON-default incompatible value is rejected.",
+              "description": "Output container. original = keep the input container (default, same-format compression). A value equal to the input's own container (mp4 on an MP4 input, webm on a WebM input) also keeps it and works exactly like original. Other values change the container as part of the same job, keeping the size cap. MOV input has no equal value here: mp4 on a MOV input changes the container. When set, the RESOLVED target container determines the valid codec/audio_codec/faststart sets \u2014 an absent or default-equal value (sent equal to its default counts as the default) resolves to a container-valid one (e.g. webm -> vp9), is never rejected, and is reported in dropped_options; only a NON-default incompatible value is rejected.",
               "per_value_availability": {
                 "mp4": {
                   "availability": "planned"
@@ -2214,6 +2214,14 @@
                 "webm": {
                   "availability": "planned"
                 }
+              },
+              "same_format_inputs": {
+                "mp4": [
+                  "video/mp4"
+                ],
+                "webm": [
+                  "video/webm"
+                ]
               },
               "type": "enum",
               "values": [
@@ -2352,7 +2360,7 @@
               ]
             },
             "output_format": {
-              "description": "Target format. WAV is uncompressed, so its length is limited by size: about 18 minutes at 48 kHz stereo 16-bit, longer for mono or lower sample rates, shorter for more channels or higher rates. Past that the job fails.",
+              "description": "Target format. WAV is uncompressed, so its length is limited by size: about 18 minutes at 48 kHz stereo 16-bit, longer for mono or lower sample rates, shorter for more channels or higher rates. FLAC is lossless, so its limit depends on the audio: about 12 minutes at 48 kHz stereo 24-bit for audio that does not compress (such as noise), longer for audio that compresses. Past that the job fails.",
               "required": true,
               "type": "enum",
               "values": [
@@ -3475,9 +3483,11 @@
       "mime_groups": {
         "audio": {
           "ceiling_basis": {
+            "max_input_size_bytes": "unproven",
             "max_total_duration": "unproven"
           },
-          "max_total_duration": "PT5M",
+          "max_input_size_bytes": 10213130240,
+          "max_total_duration": "PT30M",
           "mimes": [
             "audio/mpeg",
             "audio/aac",
@@ -3491,7 +3501,7 @@
               "depends_on": {
                 "output_type": "audio"
               },
-              "description": "Output format of the merged audio file. Not yet available: a request that sets it is refused until it ships. When every input has the same format, the merged file keeps that format. When the inputs differ, choose the format here; if you do not, the first input's format is used. Default by input type: audio/mpeg -> mp3, audio/aac -> aac, audio/ogg -> ogg (Ogg Vorbis), audio/flac -> flac, audio/wav -> wav, audio/mp4 -> m4a. m4a is AAC in an MP4 container. Converting lossy inputs to FLAC or WAV keeps every sample, so the file is much larger without restoring any quality. WAV is uncompressed, but a WAV merge is limited by this merge's total-duration limit (`max_total_duration`), like every other format, not by file size, except for audio with many channels at a high sample rate, where the file-size cap binds first.",
+              "description": "Output format of the merged audio file. Not yet available: a request that sets it is refused until it ships. When every input has the same format, the merged file keeps that format. When the inputs differ, choose the format here; if you do not, the first input's format is used. Default by input type: audio/mpeg -> mp3, audio/aac -> aac, audio/ogg -> ogg (Ogg Vorbis), audio/flac -> flac, audio/wav -> wav, audio/mp4 -> m4a. m4a is AAC in an MP4 container. Converting lossy inputs to FLAC or WAV keeps every sample, so the file is much larger without restoring any quality. WAV is uncompressed, but every format, WAV and FLAC included, is limited by this merge's total-duration limit (`max_total_duration`), not by file size.",
               "type": "enum",
               "values": [
                 "mp3",
@@ -3526,7 +3536,8 @@
               "type": "boolean"
             },
             "output_type": {
-              "description": "Output format for audio merge (concatenation). Currently fixed at 'audio': until `audio_format` is available, the merged file is always AAC audio in an MP4 container (.m4a, audio/mp4), whatever the input formats. Optional \u2014 API injects this default post-validation so callers may omit it.",
+              "default": "audio",
+              "description": "Output format for audio merge (concatenation). Currently fixed at 'audio': until `audio_format` is available, the merged file is always AAC audio in an MP4 container (.m4a, audio/mp4), whatever the input formats. Optional; the default is the only value.",
               "required": false,
               "type": "enum",
               "values": [
@@ -3584,9 +3595,11 @@
         "audio_m4a": {
           "availability": "beta",
           "ceiling_basis": {
+            "max_input_size_bytes": "unproven",
             "max_total_duration": "unproven"
           },
-          "max_total_duration": "PT5M",
+          "max_input_size_bytes": 10213130240,
+          "max_total_duration": "PT30M",
           "mimes": [
             "audio/mp4"
           ],
@@ -3596,7 +3609,7 @@
               "depends_on": {
                 "output_type": "audio"
               },
-              "description": "Output format of the merged audio file. Not yet available: a request that sets it is refused until it ships. When every input has the same format, the merged file keeps that format. When the inputs differ, choose the format here; if you do not, the first input's format is used. Default by input type: audio/mpeg -> mp3, audio/aac -> aac, audio/ogg -> ogg (Ogg Vorbis), audio/flac -> flac, audio/wav -> wav, audio/mp4 -> m4a. m4a is AAC in an MP4 container. Converting lossy inputs to FLAC or WAV keeps every sample, so the file is much larger without restoring any quality. WAV is uncompressed, but a WAV merge is limited by this merge's total-duration limit (`max_total_duration`), like every other format, not by file size, except for audio with many channels at a high sample rate, where the file-size cap binds first.",
+              "description": "Output format of the merged audio file. Not yet available: a request that sets it is refused until it ships. When every input has the same format, the merged file keeps that format. When the inputs differ, choose the format here; if you do not, the first input's format is used. Default by input type: audio/mpeg -> mp3, audio/aac -> aac, audio/ogg -> ogg (Ogg Vorbis), audio/flac -> flac, audio/wav -> wav, audio/mp4 -> m4a. m4a is AAC in an MP4 container. Converting lossy inputs to FLAC or WAV keeps every sample, so the file is much larger without restoring any quality. WAV is uncompressed, but every format, WAV and FLAC included, is limited by this merge's total-duration limit (`max_total_duration`), not by file size.",
               "type": "enum",
               "values": [
                 "mp3",
@@ -3631,7 +3644,8 @@
               "type": "boolean"
             },
             "output_type": {
-              "description": "Output format for audio merge (concatenation). Currently fixed at 'audio': until `audio_format` is available, the merged file is always AAC audio in an MP4 container (.m4a, audio/mp4), whatever the input formats. Optional \u2014 API injects this default post-validation so callers may omit it.",
+              "default": "audio",
+              "description": "Output format for audio merge (concatenation). Currently fixed at 'audio': until `audio_format` is available, the merged file is always AAC audio in an MP4 container (.m4a, audio/mp4), whatever the input formats. Optional; the default is the only value.",
               "required": false,
               "type": "enum",
               "values": [
@@ -4024,7 +4038,8 @@
               "type": "boolean"
             },
             "output_type": {
-              "description": "Output format for video merge (concatenation). Currently fixed at 'video'. Optional \u2014 API injects this default post-validation so callers may omit it.",
+              "default": "video",
+              "description": "Output format for video merge (concatenation). Currently fixed at 'video'. Optional; the default is the only value.",
               "required": false,
               "type": "enum",
               "values": [
@@ -4055,7 +4070,7 @@
             },
             "re_encode_mode": {
               "default": "auto",
-              "description": "Re-encode policy for video concat.\n- `auto`: probe inputs and choose stream-copy concat (when\n  codec/container/timebase/framerate/resolution/pixel-format\n  match) or full re-encode.\n- `always`: force re-encode (use when caller wants\n  normalised output options).\n- `never`: return 422 `REQUIRES_REENCODE` if inputs are not\n  concat-compatible.\nCompatibility algorithm is server-side and deliberately\nopaque (per plan v5 \u00a7F8.2). The actual path taken is\nreported on `OperationMetrics.re_encode_decision`.\n",
+              "description": "Re-encode policy for video concat.\n- `auto`: probe inputs and choose stream-copy concat (when\n  codec/container/timebase/framerate/resolution/pixel-format\n  match) or full re-encode.\n- `always`: force re-encode (use when caller wants\n  normalised output options).\n- `never`: join by stream copy only, without re-encoding.\n  The copy is written as MP4, so every input must carry h264\n  or h265 video and, when the inputs have audio, AAC or MP3\n  audio. Inputs with another codec need `auto` or `always`;\n  WebM inputs (VP9 or AV1 video, Opus or Vorbis audio) always\n  do. The inputs must also match each other and carry no\n  per-input trim, and the copy, which keeps every input byte,\n  must not exceed the short-form total-size limit. Inputs that\n  differ from each other and are over the short-form limit are\n  refused at create with 422 `REQUIRES_REENCODE`. The other\n  cases are accepted and fail with `invalid_options`.\nCompatibility algorithm is server-side and deliberately\nopaque (per plan v5 \u00a7F8.2). The actual path taken is\nreported on `OperationMetrics.re_encode_decision`.\n",
               "type": "enum",
               "values": [
                 "auto",
@@ -4087,7 +4102,8 @@
                   "always"
                 ]
               },
-              "description": "Target file size in bytes (minimum 1 MiB). Required when\n`encoding_mode=target_size`, which is h264-only.\n\nPractical floor: if the target works out to less than\n~100 kbps of video (after subtracting the ~160 kbps AAC audio\ntrack over the merged duration), the encoder floors it and the\nresulting file will not honour the requested `target_size_bytes`.\nPublishers targeting very small outputs should size accordingly.\n",
+              "description": "Target file size in bytes (minimum 1 MiB, maximum 400 MiB). Required\nwhen `encoding_mode=target_size`, which is h264-only. The maximum\nleaves room for the two-pass encoder to overshoot its target and still\nfit the worker's output size cap.\n\nPractical floor: if the target works out to less than\n~100 kbps of video (after subtracting the ~160 kbps AAC audio\ntrack over the merged duration), the encoder floors it and the\nresulting file will not honour the requested `target_size_bytes`.\nPublishers targeting very small outputs should size accordingly.\n",
+              "max": 419430400,
               "min": 1048576,
               "type": "integer"
             },
@@ -4465,7 +4481,7 @@
     "passthrough": {
       "availability": "beta",
       "default": false,
-      "description": "Inert lossless source operation. A single-input source job whose\nSOLE operation is `passthrough` emits its source bytes UNCHANGED \u2014\nno compression, no transformation, no backend dispatch. The API\nself-completes the job at workflow-create/publish time: the job's\nterminal output IS the upload's `{bucket, key}` unchanged.\n\n**Purpose.** Lets an uploaded file enter a multi-input operation\n(`merge` / `archive` / `image_watermark` / etc.) LOSSLESSLY. Since\nV2 narrows the input source to exclude upload-direct (a multi-input source\n\u2014 job_output / external_import / connection only), an upload that\nmust feed a multi-input op enters via a `passthrough` source job\nreferenced downstream by `{ type: job_output, from: <id> }`. This\npreserves billing / DAG / lineage that direct upload-in-inputs[]\nwould bypass.\n\n**Distinct from `operations: []`.** An empty `operations[]` on a\nsingle-input upload job KEEPS its implicit-compress meaning (see\n`POST /api/workflows` description). `passthrough` is the EXPLICIT\nlossless opt-out chosen via the existing rule \"non-empty\n`operations[]` without `compress` = compression opt-out\" \u2014 it is a\nsole, named operation, not an empty chain.\n\n**Never published to SNS.** Because the API self-completes the job\nat publish, `passthrough` is INTENTIONALLY absent from the AsyncAPI\nrouting enums (`OperationType`, `OperationRequestAttributes.operation_type`)\nand has no `ops-passthrough` queue. It never appears on the wire as\na request message.\n\nMedia-agnostic (no `mime_groups`): it accepts any uploaded MIME and\ncopies it verbatim, so there are no per-MIME options or constraints.\n`availability: beta` \u2014 the API self-completion path is LIVE (the\ninputs[]-narrowing + passthrough self-complete mechanism is deployed),\nso workflow-create accepts `passthrough` source jobs and MUST NOT\nreturn `feature_not_available`. Activated per ticket\n[`4som89Uh`](https://trello.com/c/4som89Uh) (planned\u2192beta flip;\nself-complete code deployed API-side).\n",
+      "description": "Inert lossless source operation. A single-input source job whose\nSOLE operation is `passthrough` emits its source bytes UNCHANGED \u2014\nno compression, no transformation, no backend dispatch. The API\nself-completes the job at workflow-create/publish time: the job's\nterminal output IS the upload's `{bucket, key}` unchanged.\n\n**Purpose.** Lets an uploaded file enter a multi-input operation\n(`merge` / `archive` / `image_watermark` / etc.) LOSSLESSLY. Since\nV2 narrows the input source to exclude upload-direct (a multi-input source\n\u2014 job_output / external_import / connection only), an upload that\nmust feed a multi-input op enters via a `passthrough` source job\nreferenced downstream by `{ type: job_output, from: <id> }`. This\npreserves billing / DAG / lineage that direct upload-in-inputs[]\nwould bypass.\n\n**Distinct from `operations: []`.** An empty `operations[]` on a\nsingle-input upload job keeps its implicit-compress meaning, with one\nexception, an operationless feeder, which becomes this inert\npassthrough. The `POST /api/workflows` description (\"Default\noperation\") is the only statement of that rule. `passthrough` is the EXPLICIT\nlossless opt-out chosen via the existing rule \"non-empty\n`operations[]` without `compress` = compression opt-out\" \u2014 it is a\nsole, named operation, not an empty chain.\n\n**Never published to SNS.** Because the API self-completes the job\nat publish, `passthrough` is INTENTIONALLY absent from the AsyncAPI\nrouting enums (`OperationType`, `OperationRequestAttributes.operation_type`)\nand has no `ops-passthrough` queue. It never appears on the wire as\na request message.\n\nMedia-agnostic (no `mime_groups`): it accepts any uploaded MIME and\ncopies it verbatim, so there are no per-MIME options or constraints.\n`availability: beta` \u2014 the API self-completion path is LIVE (the\ninputs[]-narrowing + passthrough self-complete mechanism is deployed),\nso workflow-create accepts `passthrough` source jobs and MUST NOT\nreturn `feature_not_available`. Activated per ticket\n[`4som89Uh`](https://trello.com/c/4som89Uh) (planned\u2192beta flip;\nself-complete code deployed API-side).\n",
       "input_model": "single",
       "sole_op": true
     },
@@ -5173,7 +5189,7 @@
           "options": {
             "fit": {
               "default": "crop",
-              "description": "Resize mode",
+              "description": "How the output fits the box of `width` \u00d7 `height` (both given, or the default box when both are omitted: see `width`). `max` keeps the aspect ratio, fits inside the box and never enlarges. A source that already fits keeps its size: the box is a maximum, not a target. `crop` fills the box exactly and cuts the overflow from the centre. `scale` stretches to fill the box exactly and does not keep the aspect ratio. `crop` and `scale` enlarge a source that is smaller than the box. When `fit` is omitted it is `crop`, except with no size: see `width`.",
               "type": "enum",
               "values": [
                 "max",
@@ -5219,7 +5235,7 @@
               ]
             },
             "width": {
-              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional \u2014 when omitted the server applies an aspect-preserving default (both omitted \u2192 longest edge 320px; only one of width/height provided \u2192 the other is derived from the source aspect ratio).",
+              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional. With both `width` and `height` omitted, the API sets a 320 \u00d7 320 box before the job runs, and `fit: max` when `fit` is omitted too. See `fit` for what each fit does with the box. With only one of `width` and `height` given, the other is derived from the source aspect ratio.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5243,7 +5259,7 @@
           "options": {
             "fit": {
               "default": "crop",
-              "description": "Resize mode",
+              "description": "How the output fits the box of `width` \u00d7 `height` (both given, or the default box when both are omitted: see `width`). `max` keeps the aspect ratio, fits inside the box and never enlarges. A source that already fits keeps its size: the box is a maximum, not a target. `crop` fills the box exactly and cuts the overflow from the centre. `scale` stretches to fill the box exactly and does not keep the aspect ratio. `crop` and `scale` enlarge a source that is smaller than the box. When `fit` is omitted it is `crop`, except with no size: see `width`.",
               "type": "enum",
               "values": [
                 "max",
@@ -5299,7 +5315,7 @@
               ]
             },
             "width": {
-              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional \u2014 when omitted the server applies an aspect-preserving default (both omitted \u2192 longest edge 320px; only one of width/height provided \u2192 the other is derived from the source aspect ratio).",
+              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional. With both `width` and `height` omitted, the API sets a 320 \u00d7 320 box before the job runs, and `fit: max` when `fit` is omitted too. See `fit` for what each fit does with the box. With only one of `width` and `height` given, the other is derived from the source aspect ratio.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5318,7 +5334,7 @@
           "options": {
             "fit": {
               "default": "crop",
-              "description": "Resize mode",
+              "description": "How the output fits the box of `width` \u00d7 `height` (both given, or the default box when both are omitted: see `width`). `max` keeps the aspect ratio, fits inside the box and never enlarges. A source that already fits keeps its size: the box is a maximum, not a target. `crop` fills the box exactly and cuts the overflow from the centre. `scale` stretches to fill the box exactly and does not keep the aspect ratio. `crop` and `scale` enlarge a source that is smaller than the box. When `fit` is omitted it is `crop`, except with no size: see `width`.",
               "type": "enum",
               "values": [
                 "max",
@@ -5374,7 +5390,7 @@
               ]
             },
             "width": {
-              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional \u2014 when omitted the server applies an aspect-preserving default (both omitted \u2192 longest edge 320px; only one of width/height provided \u2192 the other is derived from the source aspect ratio).",
+              "description": "Target width in pixels (1-16384; width*height <= 16MP). Optional. With both `width` and `height` omitted, the API sets a 320 \u00d7 320 box before the job runs, and `fit: max` when `fit` is omitted too. See `fit` for what each fit does with the box. With only one of `width` and `height` given, the other is derived from the source aspect ratio.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5410,7 +5426,7 @@
             },
             "fit": {
               "default": "crop",
-              "description": "Resize mode",
+              "description": "How the output fits the box of `width` \u00d7 `height` (both given, or the default box when both are omitted: see `width`). `max` keeps the aspect ratio, fits inside the box and never enlarges. A source that already fits keeps its size: the box is a maximum, not a target. `crop` fills the box exactly and cuts the overflow from the centre. `scale` stretches to fill the box exactly and does not keep the aspect ratio. `crop` and `scale` enlarge a source that is smaller than the box. When `fit` is omitted it is `crop`, except with no size: see `width`.",
               "type": "enum",
               "values": [
                 "max",
@@ -5429,7 +5445,7 @@
               ]
             },
             "height": {
-              "description": "Target height in pixels (1-16384; width*height <= 16MP). For image input this is a full resize. Optional \u2014 see `width` for the omitted-default (aspect-preserving) behaviour.",
+              "description": "Target height in pixels (1-16384; width*height <= 16MP). For image input this is a full resize. Optional \u2014 see `width` for the omitted-default behaviour.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5449,7 +5465,7 @@
               "type": "integer"
             },
             "width": {
-              "description": "Target width in pixels (1-16384; width*height <= 16MP). For image input this is a full resize, not just a small preview. Optional \u2014 when omitted the server applies an aspect-preserving default (both omitted \u2192 longest edge 320px; only one of width/height provided \u2192 the other is derived from the source aspect ratio), so non-square images are never distorted.",
+              "description": "Target width in pixels (1-16384; width*height <= 16MP). For image input this is a full resize, not just a small preview. Optional. With both `width` and `height` omitted, the API sets a 320 \u00d7 320 box before the job runs, and `fit: max` when `fit` is omitted too. See `fit` for what each fit does with the box. With only one of `width` and `height` given, the other is derived from the source aspect ratio.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5466,7 +5482,7 @@
           "options": {
             "fit": {
               "default": "crop",
-              "description": "Resize mode",
+              "description": "How the output fits the box of `width` \u00d7 `height` (both given, or the default box when both are omitted: see `width`). `max` keeps the aspect ratio, fits inside the box and never enlarges. A frame that already fits keeps its size, with each side rounded down to an even number: the box is a maximum, not a target. `crop` fills the box exactly and cuts the overflow from the centre. `scale` stretches to fill the box exactly and does not keep the aspect ratio. `crop` and `scale` enlarge a source that is smaller than the box. When `fit` is omitted it is `crop`, except with no size: see `width`.",
               "type": "enum",
               "values": [
                 "max",
@@ -5509,7 +5525,7 @@
               "type": "string"
             },
             "width": {
-              "description": "Target width in pixels (1-16384; width*height <= 16MP). Rounded down to an even number. Optional \u2014 when omitted the server applies an aspect-preserving default (both omitted \u2192 longest edge 320px; only one of width/height provided \u2192 the other is derived from the source aspect ratio).",
+              "description": "Target width in pixels (1-16384; width*height <= 16MP). Rounded down to an even number. Optional. With both `width` and `height` omitted, the API sets a 320 \u00d7 320 box before the job runs, and `fit: max` when `fit` is omitted too. See `fit` for what each fit does with the box. With only one of `width` and `height` given, the other is derived from the source aspect ratio.",
               "max": 16384,
               "min": 1,
               "type": "integer"
@@ -5706,14 +5722,179 @@
       "sole_op": false
     },
     "video_text_watermark": {
-      "availability": "planned",
+      "availability": "beta",
       "default": false,
-      "description": "Render a text overlay onto a base video using bundled Liberation\nSans (SIL OFL). Single-input \u2014 the text and its styling come from\noptions, not from a file input.\n\n**Dedicated operation, not an extension of `text_watermark`.**\n`text_watermark` renders onto images (single-pass); per-frame video\ntext rendering requires a re-encode (overlay = pixel modification,\nno stream-copy escape). Different runtime.\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\nTwo rendering modes (mirrors `text_watermark`):\n- `single`: one label rendered at the anchor + margin position.\n- `tiled`: text tiled across the source frames at the rotation\n  angle.\n\n`availability: planned` \u2014 withdrawn 2026-09-15. A real 1080p source at the\nadvertised PT5M could not finish inside the worker's 600 s encode cap.\nWorkflow-create returns `feature_not_available` (422).\n\n\u26a0\ufe0f An already-accepted workflow is NOT cancelled \u2014 availability is checked at\ncreate \u2014 and it is NOT thereby doomed. \u26d4 The withdrawal rests on ONE measured\npoint: a real 1080p source at the sold ceiling, KILLED just past the 600 s cap with no output.\nWork far enough inside the 600 s cap still completes, and NOTHING MEASURED\nSAYS WHERE THE BOUNDARY IS. What a caller sees when a job crosses it is NOT\nSETTLED \u2014 see the CHANGELOG entry for 2.203.0; this contract does not pin\na worker's error classification. Measured figures and the conditions for re-listing are in the\nCHANGELOG entry for 2.203.0 \u2014 the only one of the two records that is\nPUBLISHED (`schemas/manifest-divergence-register.yaml` is working material\nfor the drift gate and is not in the npm tarball).\n",
+      "description": "Render a text overlay onto a base video using bundled Liberation\nSans (SIL OFL). Single-input \u2014 the text and its styling come from\noptions, not from a file input.\n\n**Dedicated operation, not an extension of `text_watermark`.**\n`text_watermark` renders onto images (single-pass); per-frame video\ntext rendering requires a re-encode (overlay = pixel modification,\nno stream-copy escape). Different runtime.\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\nTwo rendering modes (mirrors `text_watermark`):\n- `single`: one label rendered at the anchor + margin position.\n- `tiled`: text tiled across the source frames at the rotation\n  angle. Not available yet (card 6eT6qEWz).\n\n**Input groups.** The `video` group is listed on a staging worker-direct\nproof of 2026-12-24: each measured resolution band's ceiling finished inside\nthe served cap (row in `availability/staging-verification-log.yaml`). The\n`video_webm` group is not served yet: no WebM input has been run on\nstaging (`schemas/manifest-divergence-register.yaml`). Each group's\n`availability` tag is the value; this text gives the reason. The\n2026-09-15 withdrawal at the old resolution-blind PT5M ceiling is recorded\nin the CHANGELOG entry for 2.203.0.\n",
       "input_model": "single",
       "mime_groups": {
         "video": {
           "mimes": [
-            "video/mp4",
+            "video/mp4"
+          ],
+          "options": {
+            "anchor": {
+              "default": "bottom_right",
+              "description": "Where the text is placed on each frame, on a 3x3 grid. For `watermark_mode: single` the text sits at this anchor, offset by `margin_x` / `margin_y`. For `watermark_mode: tiled` the anchor is ignored. With `center`, the margins are ignored.",
+              "type": "enum",
+              "values": [
+                "top_left",
+                "top_center",
+                "top_right",
+                "center_left",
+                "center",
+                "center_right",
+                "bottom_left",
+                "bottom_center",
+                "bottom_right"
+              ]
+            },
+            "color": {
+              "default": "#FFFFFF80",
+              "description": "Text colour as hex RGB (#RRGGBB) or RGBA (#RRGGBBAA).\nDefault is white with 50% alpha. Same vocabulary as\n`text_watermark.image.color`.\n",
+              "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
+              "type": "string"
+            },
+            "font_family": {
+              "default": "liberation_sans",
+              "description": "Font family. V2.0 ships with bundled Liberation Sans only;\nuser-uploaded fonts are a future extension (separate\nticket).\n",
+              "type": "enum",
+              "values": [
+                "liberation_sans"
+              ]
+            },
+            "font_size": {
+              "default": 48.0,
+              "description": "Font size in pixels. Clamped to range.",
+              "max": 512.0,
+              "min": 8.0,
+              "type": "float"
+            },
+            "margin_x": {
+              "default": "2%",
+              "description": "Horizontal offset from the anchor as pixels (e.g. \"40px\")\nor percentage of video frame width (e.g. \"5%\").\nAnchor-relative. Ignored when `watermark_mode: tiled`.\n\n**Defaults to `2%`, i.e. INSET from the frame edge**, because\na watermark flush against the edge is the wrong default for\nvideo: player chrome, safe-area cropping and letterboxing all\neat the outermost pixels. **A true flush remains available by\npassing `\"0px\"` explicitly** \u2014 the default is a default, not a\nfloor.\n\n**`anchor: center`: margins are IGNORED** (watermark_mode:\nsingle only). They are meaningless when the label is centred,\nand this is deliberately a silent no-op rather than a\nrejection. See the `anchor` description for why rejection is\nnot available here.\n",
+              "pattern": "^\\d+(\\.\\d+)?(px|%)$",
+              "type": "string"
+            },
+            "margin_y": {
+              "default": "2%",
+              "description": "Vertical offset from the anchor as pixels or percentage of\nvideo frame height. Ignored when `watermark_mode: tiled`.\n\n**Defaults to `2%` (inset), for the reasons on `margin_x`**;\n`\"0px\"` still gives a true flush. **`anchor: center`: ignored**,\nsame as `margin_x`.\n",
+              "pattern": "^\\d+(\\.\\d+)?(px|%)$",
+              "type": "string"
+            },
+            "opacity": {
+              "default": 1.0,
+              "description": "Text overlay opacity. Default 1.0 \u2014 the alpha channel of\n`color` already encodes transparency, so opacity is\nusually left at 1.0 and transparency is set via the color\nhex.\n",
+              "max": 1.0,
+              "min": 0.0,
+              "type": "float"
+            },
+            "rotation": {
+              "availability": "planned",
+              "description": "Rotation angle of the watermark text, in degrees. Not available yet.\n",
+              "max": 360.0,
+              "min": -360.0,
+              "type": "float"
+            },
+            "text": {
+              "description": "Watermark text. Must be non-empty.\n",
+              "required": true,
+              "type": "string"
+            },
+            "tile_spacing": {
+              "availability": "planned",
+              "depends_on": {
+                "watermark_mode": "tiled"
+              },
+              "description": "Spacing between tiled labels in pixels. Defaults to\nfont_size when omitted. Only applies when watermark_mode\nis tiled.\n",
+              "max": 1000,
+              "min": 0,
+              "type": "integer"
+            },
+            "watermark_mode": {
+              "default": "single",
+              "description": "Rendering mode:\n- `single`: one label placed at the anchor + margin offset\n  on each frame.\n- `tiled`: repeated tiles across the entire frame at the\n  rotation angle. Not available yet.\n",
+              "per_value_availability": {
+                "tiled": {
+                  "availability": "planned"
+                }
+              },
+              "type": "enum",
+              "values": [
+                "single",
+                "tiled"
+              ]
+            }
+          },
+          "processing_class": {
+            "long_form": {
+              "availability": "planned",
+              "ceiling_basis": {
+                "max_input_duration": "unproven",
+                "max_input_size_bytes": "unproven",
+                "per_tier.enterprise.max_input_size_bytes": "unproven"
+              },
+              "constraints": {
+                "max_input_duration": "PT12H",
+                "max_input_size_bytes": 53687091200,
+                "max_output_size_bytes": 53687091200
+              },
+              "per_tier_constraints": {
+                "enterprise": {
+                  "max_input_size_bytes": 107374182400,
+                  "max_output_size_bytes": 107374182400
+                }
+              }
+            },
+            "short_form": {
+              "availability": "beta",
+              "ceiling_basis": {
+                "max_input_duration": "unproven",
+                "max_input_size_bytes": "unproven"
+              },
+              "constraints": {
+                "max_input_duration": "PT5M",
+                "max_input_size_bytes": 524288000,
+                "max_output_size_bytes": 524288000
+              },
+              "resolution_bands": {
+                "gt_1080p": {
+                  "basis": "not_served"
+                },
+                "le_720p": {
+                  "basis": "measured",
+                  "constraints": {
+                    "max_input_duration": "PT3M15S"
+                  },
+                  "derivation": {
+                    "cap_s": 504,
+                    "intercept_s": 4.8,
+                    "slope_s_per_s": 2.551
+                  }
+                },
+                "p1080": {
+                  "basis": "measured",
+                  "constraints": {
+                    "max_input_duration": "PT1M28S"
+                  },
+                  "derivation": {
+                    "cap_s": 504,
+                    "intercept_s": -1.9,
+                    "slope_s_per_s": 5.748
+                  }
+                },
+                "unknown": {
+                  "basis": "ruled",
+                  "constraints": {
+                    "max_input_duration": "PT3M15S"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "video_webm": {
+          "availability": "planned",
+          "mimes": [
             "video/webm"
           ],
           "options": {
@@ -5786,6 +5967,7 @@
               "type": "string"
             },
             "tile_spacing": {
+              "availability": "planned",
               "depends_on": {
                 "watermark_mode": "tiled"
               },
@@ -5796,7 +5978,12 @@
             },
             "watermark_mode": {
               "default": "single",
-              "description": "Rendering mode:\n- `single`: one label placed at the anchor + margin offset\n  on each frame.\n- `tiled`: repeated tiles across the entire frame at the\n  rotation angle.\n",
+              "description": "Rendering mode:\n- `single`: one label placed at the anchor + margin offset\n  on each frame.\n- `tiled`: repeated tiles across the entire frame at the\n  rotation angle. Not available yet.\n",
+              "per_value_availability": {
+                "tiled": {
+                  "availability": "planned"
+                }
+              },
               "type": "enum",
               "values": [
                 "single",
@@ -5875,9 +6062,9 @@
       "sole_op": true
     },
     "video_watermark": {
-      "availability": "planned",
+      "availability": "beta",
       "default": false,
-      "description": "Apply an image overlay onto a base video\nasset. Multi-input role-based:\nexactly one input with `role: base` (the source video) + exactly\none with `role: overlay` (the watermark image). Each input is a\na multi-input source \u2014 an external_import handle, a vault connection,\nor an upstream `job_output` (uploads are NOT referenced directly\ninside inputs[]). To use an uploaded base or overlay, feed it through\na `passthrough` source job and reference it via `{ type: job_output,\nfrom: <id> }` (per ticket 4som89Uh).\n\n**Dedicated operation, not an extension of `image_watermark`.**\n`image_watermark` handles image-on-image overlay only.\n`video_watermark` requires an overlay + re-encode (no stream-copy escape \u2014 overlay = pixel modification).\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\n`availability: planned` \u2014 withdrawn 2026-09-15. A real 1080p source at the\nadvertised PT5M / 500 MB could not finish inside the worker's 600 s encode\ncap. Workflow-create returns `feature_not_available` (422).\n\n\u26a0\ufe0f An already-accepted workflow is NOT cancelled \u2014 availability is checked at\ncreate \u2014 and it is NOT thereby doomed. \u26d4 The withdrawal rests on ONE measured\npoint: the same source plus a PNG overlay, KILLED just past the 600 s cap with no output, on\n47% more memory than `video_text_watermark` and dead at the same\nsecond, which is what rules out resizing the function as the remedy. Work far\nenough inside the 600 s cap still completes, and NOTHING MEASURED SAYS WHERE\nTHE BOUNDARY IS. What a caller sees when a job crosses it is NOT\nSETTLED \u2014 see the CHANGELOG entry for 2.203.0; this contract does not pin\na worker's error classification. Measured figures and the conditions for re-listing are in the\nCHANGELOG entry for 2.203.0 \u2014 the only one of the two records that is\nPUBLISHED (`schemas/manifest-divergence-register.yaml` is working material\nfor the drift gate and is not in the npm tarball).\n",
+      "description": "Apply an image overlay onto a base video\nasset. Multi-input role-based:\nexactly one input with `role: base` (the source video) + exactly\none with `role: overlay` (the watermark image). Each input is a\na multi-input source \u2014 an external_import handle, a vault connection,\nor an upstream `job_output` (uploads are NOT referenced directly\ninside inputs[]). To use an uploaded base or overlay, feed it through\na `passthrough` source job and reference it via `{ type: job_output,\nfrom: <id> }` (per ticket 4som89Uh).\n\n**Dedicated operation, not an extension of `image_watermark`.**\n`image_watermark` handles image-on-image overlay only.\n`video_watermark` requires an overlay + re-encode (no stream-copy escape \u2014 overlay = pixel modification).\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\n**Input groups.** The `video` group is listed on a staging worker-direct\nproof of 2026-12-24: each measured resolution band's ceiling finished inside\nthe served cap (row in `availability/staging-verification-log.yaml`). The\n`video_webm` group is not served yet: on the same image its staging runs at\nthe band ceilings were killed at the worker's 600 s encode cap with no\noutput, and the cause is not measured\n(`schemas/manifest-divergence-register.yaml`). Each group's `availability`\ntag is the value; this text gives the reason. The 2026-09-15 withdrawal at\nthe old resolution-blind PT5M ceiling is recorded in the CHANGELOG entry\nfor 2.203.0.\n",
       "features": {
         "multi_overlay_stack": {
           "availability": "planned",
@@ -5889,7 +6076,120 @@
       "mime_groups": {
         "video": {
           "mimes": [
-            "video/mp4",
+            "video/mp4"
+          ],
+          "options": {
+            "anchor": {
+              "default": "bottom_right",
+              "description": "Where the watermark is placed on each frame, on a 3x3 grid (the same positions as image and text watermarks). With `center`, `margin_x` / `margin_y` are ignored.",
+              "type": "enum",
+              "values": [
+                "top_left",
+                "top_center",
+                "top_right",
+                "center_left",
+                "center",
+                "center_right",
+                "bottom_left",
+                "bottom_center",
+                "bottom_right"
+              ]
+            },
+            "margin_x": {
+              "default": "2%",
+              "description": "Horizontal offset from the anchor as pixels (e.g. \"40px\")\nor percentage of video frame width (e.g. \"5%\"). Direction\nis anchor-relative \u2014 positive moves toward the frame\ncentre.\n\n**Defaults to `2%`, i.e. INSET from the frame edge**, because\na watermark flush against the edge is the wrong default for\nvideo: player chrome, safe-area cropping and letterboxing all\neat the outermost pixels. **A true flush remains available by\npassing `\"0px\"` explicitly.**\n\n**`anchor: center`: margins are IGNORED.** The centre is the\ncentre \u2014 there is no anchor-relative direction \u2014 so this is a\nsilent no-op rather than a rejection. See the `anchor`\ndescription for why a rejection is not usable with a non-zero\ndefault.\n",
+              "pattern": "^\\d+(\\.\\d+)?(px|%)$",
+              "type": "string"
+            },
+            "margin_y": {
+              "default": "2%",
+              "description": "Vertical offset from the anchor as pixels or percentage of\nvideo frame height. Anchor-relative; positive moves toward\nthe frame centre.\n\n**Defaults to `2%` (inset), for the reasons on `margin_x`**;\n`\"0px\"` still gives a true flush. **`anchor: center`: margins\nare IGNORED**, same as `margin_x`.\n",
+              "pattern": "^\\d+(\\.\\d+)?(px|%)$",
+              "type": "string"
+            },
+            "opacity": {
+              "default": 0.5,
+              "description": "Overlay opacity (0 = fully transparent, 1 = fully opaque).\nClamped to range.\n",
+              "max": 1.0,
+              "min": 0.0,
+              "type": "float"
+            },
+            "overlay_width": {
+              "description": "Optional overlay width as pixels or percentage of video\nframe width. Aspect ratio preserved. Omit to use the\noriginal overlay size.\n",
+              "pattern": "^\\d+(\\.\\d+)?(px|%)$",
+              "type": "string"
+            }
+          },
+          "processing_class": {
+            "long_form": {
+              "availability": "planned",
+              "ceiling_basis": {
+                "max_input_duration": "unproven",
+                "max_input_size_bytes": "unproven",
+                "per_tier.enterprise.max_input_size_bytes": "unproven"
+              },
+              "constraints": {
+                "max_input_duration": "PT12H",
+                "max_input_size_bytes": 53687091200,
+                "max_output_size_bytes": 53687091200
+              },
+              "per_tier_constraints": {
+                "enterprise": {
+                  "max_input_size_bytes": 107374182400,
+                  "max_output_size_bytes": 107374182400
+                }
+              }
+            },
+            "short_form": {
+              "availability": "beta",
+              "ceiling_basis": {
+                "max_input_duration": "unproven",
+                "max_input_size_bytes": "unproven"
+              },
+              "constraints": {
+                "max_input_duration": "PT5M",
+                "max_input_size_bytes": 524288000,
+                "max_output_size_bytes": 524288000
+              },
+              "resolution_bands": {
+                "gt_1080p": {
+                  "basis": "not_served"
+                },
+                "le_720p": {
+                  "basis": "measured",
+                  "constraints": {
+                    "max_input_duration": "PT3M36S"
+                  },
+                  "derivation": {
+                    "cap_s": 504,
+                    "intercept_s": -0.9,
+                    "slope_s_per_s": 2.336
+                  }
+                },
+                "p1080": {
+                  "basis": "measured",
+                  "constraints": {
+                    "max_input_duration": "PT1M35S"
+                  },
+                  "derivation": {
+                    "cap_s": 504,
+                    "intercept_s": 1.2,
+                    "slope_s_per_s": 5.262
+                  }
+                },
+                "unknown": {
+                  "basis": "ruled",
+                  "constraints": {
+                    "max_input_duration": "PT3M36S"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "video_webm": {
+          "availability": "planned",
+          "mimes": [
             "video/webm"
           ],
           "options": {
@@ -6093,7 +6393,7 @@
       },
       {
         "callers": "all",
-        "decision": "api card J7yMZatB (contract first; the API gate is not built yet) and contracts card WEaJOG3p, which declares the merge.audio group-level max_total_duration PT5M this gate protects (triage 80, decision D607). api #958 refuses an audio merge over PT5M at create on the PROBED durations and adds nothing for an input whose probe has not landed, so such a merge is admitted and the worker refuses it at Run. Live once api card J7yMZatB's gate is on prod (a condition, not a date).",
+        "decision": "api card J7yMZatB (contract first; the API gate is not built yet) and contracts card WEaJOG3p, which declares the merge.audio group-level max_total_duration this gate protects (triage 80, decision D607). api #958 refuses an audio merge over that total at create on the PROBED durations and adds nothing for an input whose probe has not landed, so such a merge is admitted and the worker refuses it at Run. Live once api card J7yMZatB's gate is on prod (a condition, not a date).",
         "id": "audio_merge",
         "job_ref": "feeder",
         "media": "audio",
@@ -6123,7 +6423,7 @@
       "availability": "planned"
     }
   },
-  "schema_version": "2.255.0",
+  "schema_version": "2.258.0",
   "source_commit": null,
   "user_tier": null,
   "workflow_features": {

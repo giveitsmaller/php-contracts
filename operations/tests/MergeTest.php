@@ -776,10 +776,10 @@ final class MergeTest extends TestCase
     {
         $obj = new MergeVideoOptions();
         $this->assertInstanceOf(MergeVideoOptions::class, $obj);
+        $this->assertSame(MergeVideoOutputType::Video, $obj->output_type);
         $this->assertSame(MergeVideoTransition::None, $obj->transition);
         $this->assertSame(false, $obj->normalize_audio);
         $this->assertSame(MergeVideoReEncodeMode::Auto, $obj->re_encode_mode);
-        $this->assertNull($obj->output_type);
         $this->assertNull($obj->crossfade_duration);
         $this->assertNull($obj->codec);
         $this->assertNull($obj->crf);
@@ -917,10 +917,10 @@ final class MergeTest extends TestCase
     {
         $obj = new MergeAudioOptions();
         $this->assertInstanceOf(MergeAudioOptions::class, $obj);
+        $this->assertSame(MergeAudioOutputType::Audio, $obj->output_type);
         $this->assertSame(MergeAudioTransition::None, $obj->transition);
         $this->assertSame(0.0, $obj->gap_duration);
         $this->assertSame(true, $obj->normalize_audio);
-        $this->assertNull($obj->output_type);
         $this->assertNull($obj->audio_format);
         $this->assertNull($obj->crossfade_duration);
     }
@@ -1050,10 +1050,10 @@ final class MergeTest extends TestCase
     {
         $obj = new MergeAudioM4aOptions();
         $this->assertInstanceOf(MergeAudioM4aOptions::class, $obj);
+        $this->assertSame(MergeAudioM4aOutputType::Audio, $obj->output_type);
         $this->assertSame(MergeAudioM4aTransition::None, $obj->transition);
         $this->assertSame(0.0, $obj->gap_duration);
         $this->assertSame(true, $obj->normalize_audio);
-        $this->assertNull($obj->output_type);
         $this->assertNull($obj->audio_format);
         $this->assertNull($obj->crossfade_duration);
     }

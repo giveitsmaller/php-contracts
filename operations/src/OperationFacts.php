@@ -4,7 +4,7 @@
  * CODE GENERATED — DO NOT EDIT.
  * Source: compression_contracts availability/availability.json,
  * operation-capabilities/operation-capabilities.json, chains/operation-chains.json
- * and schemas/availability-ladder.yaml (contract spec 2.255.0).
+ * and schemas/availability-ladder.yaml (contract spec 2.258.0).
  * Regenerate with: scripts/generate.py.
  */
 
@@ -69,7 +69,7 @@ final class OperationFacts
     /**
      * The contract spec version these facts were read from.
      */
-    public const SCHEMA_VERSION = '2.255.0';
+    public const SCHEMA_VERSION = '2.258.0';
 
     /**
      * Every operation's facts, keyed by operation name. A mime group's `availability` is RESOLVED: the most cautious of the operation's and the group's declared values.
@@ -724,14 +724,14 @@ final class OperationFacts
                     'availability' => 'stable',
                     'declared_availability' => null,
                     'mimes' => ['audio/mpeg', 'audio/aac', 'audio/wav', 'audio/ogg', 'audio/flac'],
-                    'limits' => ['max_total_duration' => 'PT5M'],
-                    'ceiling_basis' => ['max_total_duration' => 'unproven'],
+                    'limits' => ['max_input_size_bytes' => 10213130240, 'max_total_duration' => 'PT30M'],
+                    'ceiling_basis' => ['max_input_size_bytes' => 'unproven', 'max_total_duration' => 'unproven'],
                     'options' => [
                         'audio_format' => [],
                         'crossfade_duration' => ['default' => 0, 'min' => 0, 'max' => 10.0],
                         'gap_duration' => ['default' => 0, 'min' => 0, 'max' => 10.0],
                         'normalize_audio' => ['default' => true],
-                        'output_type' => [],
+                        'output_type' => ['default' => 'audio'],
                         'transition' => ['default' => 'none'],
                     ],
                     'per_input_options' => [
@@ -746,14 +746,14 @@ final class OperationFacts
                     'availability' => 'beta',
                     'declared_availability' => 'beta',
                     'mimes' => ['audio/mp4'],
-                    'limits' => ['max_total_duration' => 'PT5M'],
-                    'ceiling_basis' => ['max_total_duration' => 'unproven'],
+                    'limits' => ['max_input_size_bytes' => 10213130240, 'max_total_duration' => 'PT30M'],
+                    'ceiling_basis' => ['max_input_size_bytes' => 'unproven', 'max_total_duration' => 'unproven'],
                     'options' => [
                         'audio_format' => [],
                         'crossfade_duration' => ['default' => 0, 'min' => 0, 'max' => 10.0],
                         'gap_duration' => ['default' => 0, 'min' => 0, 'max' => 10.0],
                         'normalize_audio' => ['default' => true],
-                        'output_type' => [],
+                        'output_type' => ['default' => 'audio'],
                         'transition' => ['default' => 'none'],
                     ],
                     'per_input_options' => [
@@ -794,11 +794,11 @@ final class OperationFacts
                         'crossfade_duration' => ['default' => 1.0, 'min' => 0.1, 'max' => 5.0],
                         'encoding_mode' => ['default' => 'crf'],
                         'normalize_audio' => ['default' => false],
-                        'output_type' => [],
+                        'output_type' => ['default' => 'video'],
                         'preset' => ['default' => 'medium'],
                         're_encode_mode' => ['default' => 'auto'],
                         'target_resolution' => [],
-                        'target_size_bytes' => ['min' => 1048576],
+                        'target_size_bytes' => ['min' => 1048576, 'max' => 419430400],
                         'transition' => ['default' => 'none'],
                     ],
                     'per_input_options' => [
@@ -1152,7 +1152,7 @@ final class OperationFacts
             ],
         ],
         'video_text_watermark' => [
-            'availability' => 'planned',
+            'availability' => 'beta',
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
@@ -1164,9 +1164,30 @@ final class OperationFacts
             'options' => [],
             'mime_groups' => [
                 'video' => [
-                    'availability' => 'planned',
+                    'availability' => 'beta',
                     'declared_availability' => null,
-                    'mimes' => ['video/mp4', 'video/webm'],
+                    'mimes' => ['video/mp4'],
+                    'limits' => [],
+                    'ceiling_basis' => [],
+                    'options' => [
+                        'anchor' => ['default' => 'bottom_right'],
+                        'color' => ['default' => '#FFFFFF80'],
+                        'font_family' => ['default' => 'liberation_sans'],
+                        'font_size' => ['default' => 48.0, 'min' => 8.0, 'max' => 512.0],
+                        'margin_x' => ['default' => '2%'],
+                        'margin_y' => ['default' => '2%'],
+                        'opacity' => ['default' => 1.0, 'min' => 0.0, 'max' => 1.0],
+                        'rotation' => ['min' => -360.0, 'max' => 360.0],
+                        'text' => [],
+                        'tile_spacing' => ['min' => 0, 'max' => 1000],
+                        'watermark_mode' => ['default' => 'single'],
+                    ],
+                    'per_input_options' => [],
+                ],
+                'video_webm' => [
+                    'availability' => 'planned',
+                    'declared_availability' => 'planned',
+                    'mimes' => ['video/webm'],
                     'limits' => [],
                     'ceiling_basis' => [],
                     'options' => [
@@ -1187,7 +1208,7 @@ final class OperationFacts
             ],
         ],
         'video_watermark' => [
-            'availability' => 'planned',
+            'availability' => 'beta',
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 2,
@@ -1199,9 +1220,24 @@ final class OperationFacts
             'options' => [],
             'mime_groups' => [
                 'video' => [
-                    'availability' => 'planned',
+                    'availability' => 'beta',
                     'declared_availability' => null,
-                    'mimes' => ['video/mp4', 'video/webm'],
+                    'mimes' => ['video/mp4'],
+                    'limits' => [],
+                    'ceiling_basis' => [],
+                    'options' => [
+                        'anchor' => ['default' => 'bottom_right'],
+                        'margin_x' => ['default' => '2%'],
+                        'margin_y' => ['default' => '2%'],
+                        'opacity' => ['default' => 0.5, 'min' => 0.0, 'max' => 1.0],
+                        'overlay_width' => [],
+                    ],
+                    'per_input_options' => [],
+                ],
+                'video_webm' => [
+                    'availability' => 'planned',
+                    'declared_availability' => 'planned',
+                    'mimes' => ['video/webm'],
                     'limits' => [],
                     'ceiling_basis' => [],
                     'options' => [
@@ -1372,8 +1408,14 @@ final class OperationFacts
             'image_gif' => ['mimes' => ['image/gif'], 'availability' => 'planned'],
             'video' => ['mimes' => ['video/mp4', 'video/webm'], 'availability' => 'planned'],
         ],
-        'video_text_watermark' => ['video' => ['mimes' => ['video/mp4', 'video/webm'], 'availability' => 'planned']],
-        'video_watermark' => ['video' => ['mimes' => ['video/mp4', 'video/webm'], 'availability' => 'planned']],
+        'video_text_watermark' => [
+            'video' => ['mimes' => ['video/mp4'], 'availability' => 'beta'],
+            'video_webm' => ['mimes' => ['video/webm'], 'availability' => 'planned'],
+        ],
+        'video_watermark' => [
+            'video' => ['mimes' => ['video/mp4'], 'availability' => 'beta'],
+            'video_webm' => ['mimes' => ['video/webm'], 'availability' => 'planned'],
+        ],
     ];
 
     /**
@@ -1615,9 +1657,9 @@ final class OperationFacts
         ['operation' => 'transform', 'mime_group' => 'video', 'input_mime' => 'video/webm'],
         ['operation' => 'transform', 'mime_group' => 'document_pdf', 'input_mime' => 'application/pdf'],
         ['operation' => 'video_text_watermark', 'mime_group' => 'video', 'input_mime' => 'video/mp4'],
-        ['operation' => 'video_text_watermark', 'mime_group' => 'video', 'input_mime' => 'video/webm'],
+        ['operation' => 'video_text_watermark', 'mime_group' => 'video_webm', 'input_mime' => 'video/webm'],
         ['operation' => 'video_watermark', 'mime_group' => 'video', 'input_mime' => 'video/mp4'],
-        ['operation' => 'video_watermark', 'mime_group' => 'video', 'input_mime' => 'video/webm'],
+        ['operation' => 'video_watermark', 'mime_group' => 'video_webm', 'input_mime' => 'video/webm'],
     ];
 
     /**
@@ -2182,7 +2224,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'stable' => [36, 58, 83, 119], 'beta' => [103]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'stable' => [36, 58, 83, 119], 'beta' => [103, 137, 139]],
         ],
         [
             'label' => 'compress.video:original',
@@ -2470,7 +2512,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'stable' => [36, 58, 83, 119], 'beta' => [103]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'stable' => [36, 58, 83, 119], 'beta' => [103, 137, 139]],
         ],
         [
             'label' => 'convert.image_gif:webm',
@@ -2488,7 +2530,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'stable' => [36, 58, 83, 119], 'beta' => [103]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'stable' => [36, 58, 83, 119], 'beta' => [103, 137, 139]],
         ],
         [
             'label' => 'convert.video:webm',
@@ -2542,7 +2584,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'beta' => [36, 58, 83, 103, 119]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'beta' => [36, 58, 83, 103, 119, 137, 139]],
         ],
         [
             'label' => 'convert.video_quicktime:webm',
@@ -2749,7 +2791,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'stable' => [36, 58, 83, 119], 'beta' => [103]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'stable' => [36, 58, 83, 119], 'beta' => [103, 137, 139]],
         ],
         [
             'label' => 'merge.image:video,video_format=webm',
@@ -2767,7 +2809,7 @@ final class OperationFacts
             'output_mime' => 'video/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 69, 134, 137, 139], 'stable' => [36, 58, 83, 119], 'beta' => [103]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'stable' => [36, 58, 83, 119], 'beta' => [103, 137, 139]],
         ],
         [
             'label' => 'merge.audio:audio',
@@ -3179,14 +3221,14 @@ final class OperationFacts
             'operation' => 'video_text_watermark',
             'mime_group' => 'video',
             'output_mime' => 'video/mp4',
-            'availability' => 'planned',
+            'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 36, 58, 69, 83, 103, 119, 134, 137, 139]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'beta' => [36, 58, 83, 103, 119, 137, 139]],
         ],
         [
-            'label' => 'video_text_watermark.video:preserves',
+            'label' => 'video_text_watermark.video_webm:preserves',
             'operation' => 'video_text_watermark',
-            'mime_group' => 'video',
+            'mime_group' => 'video_webm',
             'output_mime' => 'video/webm',
             'availability' => 'planned',
             'terminal_only' => false,
@@ -3197,14 +3239,14 @@ final class OperationFacts
             'operation' => 'video_watermark',
             'mime_group' => 'video',
             'output_mime' => 'video/mp4',
-            'availability' => 'planned',
+            'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 36, 58, 69, 83, 103, 119, 134, 137, 139]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'beta' => [36, 58, 83, 103, 119, 137, 139]],
         ],
         [
-            'label' => 'video_watermark.video:preserves',
+            'label' => 'video_watermark.video_webm:preserves',
             'operation' => 'video_watermark',
-            'mime_group' => 'video',
+            'mime_group' => 'video_webm',
             'output_mime' => 'video/webm',
             'availability' => 'planned',
             'terminal_only' => false,

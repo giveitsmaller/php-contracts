@@ -1272,6 +1272,24 @@
           ]
         },
         "output_format_option": null
+      },
+      "video_webm": {
+        "accepted_options": {
+          "*": [
+            "anchor",
+            "color",
+            "font_family",
+            "font_size",
+            "margin_x",
+            "margin_y",
+            "opacity",
+            "rotation",
+            "text",
+            "tile_spacing",
+            "watermark_mode"
+          ]
+        },
+        "output_format_option": null
       }
     },
     "video_watermark": {
@@ -1286,8 +1304,20 @@
           ]
         },
         "output_format_option": null
+      },
+      "video_webm": {
+        "accepted_options": {
+          "*": [
+            "anchor",
+            "margin_x",
+            "margin_y",
+            "opacity",
+            "overlay_width"
+          ]
+        },
+        "output_format_option": null
       }
     }
   },
-  "schema_version": "2.255.0"
+  "schema_version": "2.258.0"
 }
