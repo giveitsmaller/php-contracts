@@ -4,7 +4,7 @@
  * CODE GENERATED — DO NOT EDIT.
  * Source: compression_contracts availability/availability.json,
  * operation-capabilities/operation-capabilities.json, chains/operation-chains.json
- * and schemas/availability-ladder.yaml (contract spec 2.261.0).
+ * and schemas/availability-ladder.yaml (contract spec 2.262.0).
  * Regenerate with: scripts/generate.py.
  */
 
@@ -71,7 +71,7 @@ final class OperationFacts
     /**
      * The contract spec version these facts were read from.
      */
-    public const SCHEMA_VERSION = '2.261.0';
+    public const SCHEMA_VERSION = '2.262.0';
 
     /**
      * Every operation's facts, keyed by operation name. A mime group's `availability` is RESOLVED: the most cautious of the operation's and the group's declared values.

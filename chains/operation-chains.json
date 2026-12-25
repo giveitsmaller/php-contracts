@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.261.0",
+  "schema_version": "2.262.0",
   "generated_by": "scripts/build-chain-matrix.py",
   "description": "Which operation outputs can feed which operation inputs, with each cell's availability. The same matrix as docs/matrices/operation-chains.md; a row lists only the downstream input slots it can feed.",
   "output_format_to_mime_by_group": {

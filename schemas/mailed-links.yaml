@@ -1,0 +1,59 @@
+# Mailed links (ticket JdYQG6x5, D1575): the form of each link that the API
+# puts in a mail for the frontend to open.
+#
+# ONE registry of the four links the API mails. The API builds each link from
+# this file. The frontend routes each declared path. An e2e test follows each
+# link. Each consumer reads this file whole.
+#
+# RULES
+# - How a link is formed: the frontend base URL, then `path`, then the query
+#   parameters. The base URL is per-environment configuration (the API reads it
+#   from FRONTEND_URL). It is not in this file.
+# - `path` has no locale segment. The frontend adds the locale. A bare path is
+#   sent to the default locale, and its query string is kept.
+# - `query` is required on every link. A link with no query parameter declares
+#   `query: {}`.
+# - Each query parameter maps to `feeds`: the request-body property that
+#   receives the parameter's value, unchanged, when the page calls the
+#   `redeemed_by` operation.
+# - `redeemed_by` is the operationId of the operation that redeems the link.
+#   Whether that operation needs a signed-in user is decided by its `security:`
+#   in openapi/api.yaml. This file does not restate it.
+# - `purpose` says which mail sends the link and what the page does. It does
+#   not restate a fact that another file owns (for example, a grace period).
+#
+# Asserted by tests/test_mailed_links.py.
+
+version: 1
+
+links:
+  verify_email:
+    purpose: >-
+      The registration mail. The page confirms the new account's email address.
+    path: /verify-email
+    query:
+      token:
+        feeds: token
+    redeemed_by: verifyEmail
+  reset_password:
+    purpose: >-
+      The password reset mail. The page sets a new password.
+    path: /reset-password
+    query:
+      token:
+        feeds: token
+    redeemed_by: resetPassword
+  confirm_email_change:
+    purpose: >-
+      The email change mail, sent to the new address. The page confirms the change.
+    path: /confirm-email-change
+    query:
+      token:
+        feeds: token
+    redeemed_by: confirmEmailChange
+  cancel_account_deletion:
+    purpose: >-
+      The deletion requested mail. The page cancels the scheduled account deletion.
+    path: /account/cancel-deletion
+    query: {}
+    redeemed_by: cancelAccountDeletion

@@ -1,0 +1,56 @@
+# Workflow status rollup (ticket uwyeCBa4, D1575): the job statuses that give
+# each workflow status, and which jobs count towards it.
+#
+# ONE declaration of the rule that the API runs in
+# `compression/src/Jobs/Domain/Entity/Workflow.php`, `deriveStatusFromJobs`.
+# It declares the API's current rule. It changes no API behaviour.
+# e2e reads this file to assert a workflow status from its job statuses.
+#
+# RULES
+# - `rules` is tried in order. The first rule that matches gives the workflow
+#   status. `when: any` matches when at least one job has a status in
+#   `job_statuses`. `when: every` matches when every job has a status in
+#   `job_statuses`.
+# - The rules decide a workflow from the set of job statuses it holds. A
+#   workflow with no jobs is decided by `rollup_runs_with_no_jobs`, not by a rule.
+# - A `waiting` job whose upstream job failed is failed by the API (the failure
+#   cascades to it). So a finished workflow holds no `waiting` job.
+# - `counted_jobs` says which jobs the rollup counts. A flag set to true means
+#   that job kind counts like every other job.
+# - `not_given_by_rollup` lists the workflow statuses that an explicit transition
+#   sets (create, pause, resume, cancel, expire). The rollup never gives them.
+# - `rollup_not_run_while` lists the workflow statuses in which the API does not
+#   run the rollup at all (the deriveStatus() short-circuit).
+#
+# Asserted by tests/test_workflow_status_rollup.py.
+
+version: 1
+
+counted_jobs:
+  # Declared and inferred passthrough source jobs. They complete at publish
+  # (CreateWorkflowCommandHandler::selfCompletePassthroughRootJob) and count.
+  passthrough_source_jobs: true
+  # The split, segment and concat jobs of a long-form fan-out. They count. No
+  # read surface shows them (openapi/api.yaml, "LONG-FORM FAN-OUT: ONE PUBLIC ROW").
+  long_form_fan_out_internal_jobs: true
+
+# deriveStatus() returns at once on a workflow with no jobs (Workflow.php:275-277).
+rollup_runs_with_no_jobs: false
+
+rules:
+  - result: in_progress
+    when: any
+    job_statuses: [pending, waiting, blocked_insufficient_credits, in_progress]
+  - result: failed
+    when: every
+    job_statuses: [failed]
+  - result: partially_failed
+    when: any
+    job_statuses: [failed]
+  - result: completed
+    when: every
+    job_statuses: [completed]
+
+not_given_by_rollup: [pending, paused_insufficient_credits, cancelled, expired]
+
+rollup_not_run_while: [paused_insufficient_credits, cancelled, expired]

@@ -1,6 +1,6 @@
 {
   "capabilities_profile": "baseline",
-  "capabilities_version": 309,
+  "capabilities_version": 310,
   "endpoints": {
     "DELETE /api/auth/account": {
       "auth": "required",
@@ -6615,7 +6615,7 @@
       "availability": "planned"
     }
   },
-  "schema_version": "2.261.0",
+  "schema_version": "2.262.0",
   "source_commit": null,
   "user_tier": null,
   "workflow_features": {
