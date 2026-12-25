@@ -1,7 +1,7 @@
 {
     "name": "giveitsmaller/contracts",
     "description": "Generated contract types for GISL (Give It Smaller). Generated from compression_contracts spec v2.261.0.",
-    "version": "0.106.0",
+    "version": "0.107.0",
     "extra": {
         "gisl-contracts-spec": "v2.261.0"
     },

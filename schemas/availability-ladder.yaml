@@ -1,0 +1,79 @@
+# THE availability ordering. One strict total order, read by every implementation.
+#
+# 🔴 WHY THIS FILE EXISTS. `FORMAT.md` has defined MOST-CAUTIOUS INHERITANCE since
+# ADR-0001 and has never defined the ORDER it is most-cautious along. So every
+# consumer implementing "most restrictive" had to invent the ladder, and by
+# 2026-09-18 FIVE had, disagreeing three ways about where `deprecated` sits:
+#
+#   scripts/check-anti-drift.py             planned < experimental < beta < deprecated < stable
+#   scripts/build-chain-matrix.py           the same order, then a SECOND hand-rolled copy
+#                                           of the cascade 280 lines below it
+#   scripts/build-code-builder-metadata.py  planned < deprecated < experimental < beta < stable
+#   scripts/check-per-class-availability.py planned 0, experimental 1, beta 2, deprecated 2
+#                                           — NOT a total order, so min() depended on
+#                                             argument order: a coin-flip wearing a ladder
+#   giveitsmaller-sdks                      planned < deprecated < experimental < beta < stable
+#
+# Ruled by the owner (hub decisions 501 + 504). This file is the ruling as data;
+# `schemas/FORMAT.md` §"The availability ladder" is the same ruling as prose, and a
+# test asserts the two agree rather than trusting them to.
+#
+# ⚠️ CHANGING `ladder` CHANGES WHAT EVERY CONSUMER COMPUTES. It is a contract
+# change, not a refactor: bump `openapi/api.yaml` `info.version` and say so in
+# CHANGELOG.md. It is NOT a `capabilities_version` change — no availability DATUM
+# moves when the order does.
+
+# Most-cautious FIRST. Rank is the index; a lower index is more restrictive.
+#
+# `stable_pending_audit` is INTERNAL audit accounting (ADR-0006): the value
+# `scripts/check-anti-drift.py` gives an untagged claim that has no Lambda
+# capability proof yet. It is never published and never appears in a schema — it
+# is named here anyway so that gate derives its rank from this file instead of
+# keeping the private six-value copy it used to.
+ladder:
+  - planned
+  - experimental
+  - beta
+  - deprecated
+  - stable_pending_audit
+  - stable
+
+# The ADR-0001 §1.3 five-value vocabulary a schema may actually carry. A strict
+# subset of `ladder`; a test asserts both the subset relation and that nothing in
+# the vocabulary is missing from the ladder.
+published_vocabulary:
+  - planned
+  - experimental
+  - beta
+  - deprecated
+  - stable
+
+# The contract's default when no `availability` key is present (FORMAT.md
+# §Availability Taxonomy, absent = inherit, and an untagged root is `stable`).
+default_availability: stable
+
+# CALLABLE — the refusal axis. A value is callable when its rank is STRICTLY
+# GREATER than the rank of this one. That is: everything except `planned`.
+#
+# ⛔ `rank >= beta` IS NOT THIS RULE and has already been written by mistake. It
+# excludes `experimental`, which would refuse a call the server serves today:
+# `experimental` is early-access and opt-in, `deprecated` works right now and emits
+# `Deprecation` + `Sunset` headers. `planned` is the ONLY value the API answers with
+# `feature_not_available` (422). A pre-submit gate stricter than the server turns a
+# working capability into a client-side outage nobody can see in the API logs — the
+# direction the SVG withdrawal ran in.
+callable_above: planned
+
+# EXPOSURE — a SEPARATE axis, deliberately not derived from rank.
+#
+# 🔑 It is not monotone in the ladder and cannot be made so: `deprecated` outranks
+# `beta` yet exposes differently, while `beta` and `stable` share `expose`. An SDK
+# generator asking "do I emit this symbol, and how do I mark it?" is asking a
+# different question from "how available is it?", and collapsing the two is what
+# produced the `rank >= beta` refusal above.
+sdk_exposure:
+  planned: coming_soon
+  experimental: expose_optin
+  beta: expose
+  deprecated: deprecated
+  stable: expose
