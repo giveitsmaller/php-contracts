@@ -4,7 +4,7 @@
  * CODE GENERATED — DO NOT EDIT.
  * Source: compression_contracts availability/availability.json,
  * operation-capabilities/operation-capabilities.json, chains/operation-chains.json
- * and schemas/availability-ladder.yaml (contract spec 2.262.0).
+ * and schemas/availability-ladder.yaml (contract spec 2.263.0).
  * Regenerate with: scripts/generate.py.
  */
 
@@ -71,7 +71,7 @@ final class OperationFacts
     /**
      * The contract spec version these facts were read from.
      */
-    public const SCHEMA_VERSION = '2.262.0';
+    public const SCHEMA_VERSION = '2.263.0';
 
     /**
      * Every operation's facts, keyed by operation name. A mime group's `availability` is RESOLVED: the most cautious of the operation's and the group's declared values.
@@ -3335,6 +3335,22 @@ final class OperationFacts
         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet',
         'application/vnd.oasis.opendocument.presentation',
+    ];
+
+    /**
+     * MIMEs the upload gate admits (the contract's `uploadable_mimes`).
+     *
+     * @var list<string>
+     */
+    public const UPLOADABLE_MIMES = [
+        'application/epub+zip', 'application/pdf', 'application/vnd.oasis.opendocument.presentation',
+        'application/vnd.oasis.opendocument.spreadsheet', 'application/vnd.oasis.opendocument.text',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'audio/aac', 'audio/flac',
+        'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/opus', 'audio/wav', 'audio/x-m4a', 'audio/x-wav', 'image/avif',
+        'image/bmp', 'image/gif', 'image/heic', 'image/heif', 'image/jpeg', 'image/png', 'image/svg+xml', 'image/tiff',
+        'image/vnd.microsoft.icon', 'image/webp', 'video/mp4', 'video/ogg', 'video/quicktime', 'video/webm',
     ];
 
     /**

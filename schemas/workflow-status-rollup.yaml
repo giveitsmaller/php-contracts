@@ -1,9 +1,11 @@
-# Workflow status rollup (ticket uwyeCBa4, D1575): the job statuses that give
-# each workflow status, and which jobs count towards it.
+# Workflow status rollup (ticket uwyeCBa4, D1575; ticket GVAwtZGz, D1863): the
+# job statuses that give each workflow status, and which jobs count towards it.
 #
-# ONE declaration of the rule that the API runs in
-# `compression/src/Jobs/Domain/Entity/Workflow.php`, `deriveStatusFromJobs`.
-# It declares the API's current rule. It changes no API behaviour.
+# ONE declaration of the rule. The contract leads. The API follows on the
+# compression_api card gR6QxmcT (Workflow status counts only the jobs whose
+# output the customer asked for): it makes
+# `compression/src/Jobs/Domain/Entity/Workflow.php`, `deriveStatusFromJobs`,
+# run this rule. Until that card ships, the API counts every job.
 # e2e reads this file to assert a workflow status from its job statuses.
 #
 # RULES
@@ -11,12 +13,17 @@
 #   status. `when: any` matches when at least one job has a status in
 #   `job_statuses`. `when: every` matches when every job has a status in
 #   `job_statuses`.
+# - `over` says which jobs a rule looks at. `every_job` looks at every job.
+#   `counted_jobs` looks only at the jobs that count (see `counted_jobs`).
+#   `in_progress` looks at every job, so a workflow never goes terminal while
+#   a job still runs. The other three rules look at the counted jobs.
 # - The rules decide a workflow from the set of job statuses it holds. A
 #   workflow with no jobs is decided by `rollup_runs_with_no_jobs`, not by a rule.
 # - A `waiting` job whose upstream job failed is failed by the API (the failure
 #   cascades to it). So a finished workflow holds no `waiting` job.
-# - `counted_jobs` says which jobs the rollup counts. A flag set to true means
-#   that job kind counts like every other job.
+# - A workflow with only passthrough source jobs never exists. The API refuses
+#   at create a passthrough job that no job reads. `when_none_counts` applies
+#   when `DeliveryPlan.outputs[]` is empty.
 # - `not_given_by_rollup` lists the workflow statuses that an explicit transition
 #   sets (create, pause, resume, cancel, expire). The rollup never gives them.
 # - `rollup_not_run_while` lists the workflow statuses in which the API does not
@@ -24,30 +31,37 @@
 #
 # Asserted by tests/test_workflow_status_rollup.py.
 
-version: 1
+version: 2
 
 counted_jobs:
-  # Declared and inferred passthrough source jobs. They complete at publish
-  # (CreateWorkflowCommandHandler::selfCompletePassthroughRootJob) and count.
-  passthrough_source_jobs: true
-  # The split, segment and concat jobs of a long-form fan-out. They count. No
-  # read surface shows them (openapi/api.yaml, "LONG-FORM FAN-OUT: ONE PUBLIC ROW").
-  long_form_fan_out_internal_jobs: true
+  # A job counts when its output is in the workflow's DeliveryPlan.outputs[]
+  # (openapi/api.yaml, DeliveryPlan). The delivery rule is not restated here.
+  counts: delivery_plan_outputs
+  # A long-form fan-out counts as its one public job, with the status that
+  # GET /api/workflows/{id}/status shows for that job. Its split, segment and
+  # concat jobs do not count (openapi/api.yaml, "LONG-FORM FAN-OUT: ONE PUBLIC ROW").
+  long_form_fan_out: one_public_job
+  # When no job counts, every job counts.
+  when_none_counts: every_job
 
 # deriveStatus() returns at once on a workflow with no jobs (Workflow.php:275-277).
 rollup_runs_with_no_jobs: false
 
 rules:
   - result: in_progress
+    over: every_job
     when: any
     job_statuses: [pending, waiting, blocked_insufficient_credits, in_progress]
   - result: failed
+    over: counted_jobs
     when: every
     job_statuses: [failed]
   - result: partially_failed
+    over: counted_jobs
     when: any
     job_statuses: [failed]
   - result: completed
+    over: counted_jobs
     when: every
     job_statuses: [completed]
 

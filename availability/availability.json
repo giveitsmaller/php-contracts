@@ -1,6 +1,6 @@
 {
   "capabilities_profile": "baseline",
-  "capabilities_version": 310,
+  "capabilities_version": 311,
   "endpoints": {
     "DELETE /api/auth/account": {
       "auth": "required",
@@ -6615,8 +6615,42 @@
       "availability": "planned"
     }
   },
-  "schema_version": "2.262.0",
+  "schema_version": "2.263.0",
   "source_commit": null,
+  "uploadable_mimes": [
+    "application/epub+zip",
+    "application/pdf",
+    "application/vnd.oasis.opendocument.presentation",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.text",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "audio/aac",
+    "audio/flac",
+    "audio/mp4",
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/opus",
+    "audio/wav",
+    "audio/x-m4a",
+    "audio/x-wav",
+    "image/avif",
+    "image/bmp",
+    "image/gif",
+    "image/heic",
+    "image/heif",
+    "image/jpeg",
+    "image/png",
+    "image/svg+xml",
+    "image/tiff",
+    "image/vnd.microsoft.icon",
+    "image/webp",
+    "video/mp4",
+    "video/ogg",
+    "video/quicktime",
+    "video/webm"
+  ],
   "user_tier": null,
   "workflow_features": {
     "delivery": {

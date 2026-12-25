@@ -15,7 +15,7 @@
  *
  * REST API for the GISL (Give It Smaller) file compression and processing service.  **Architecture:** - Upload files to get a `file_id` - Create workflows referencing uploaded files with operations (compress, thumbnail, image_watermark, text_watermark, merge, archive, convert, custom_luma, audio_overlay, audio_watermark) - Poll status, stream SSE events, or receive webhook callbacks - Download results per operation output  **Response envelope:** All mutation and query endpoints return `{ success: true, data: {...} }` on success and `{ success: false, error: \"...\", details: [...] }` on failure. Exceptions: `GET /api/operations/schema` returns raw JSON (per-tier private caching with ETag revalidation per ADR-0002 + I3), health probes return flat objects, and `POST /api/contact` returns 204 with no body on success.  **Availability metadata.** This spec uses the `x-availability` vendor extension as **decorative documentation only**. Per [ADR-0001](../docs/decisions/0001-contract-first-availability.md) §1.5, the runtime endpoint `GET /api/operations/schema` (ticket I3) is the authoritative source; the sidecar `availability.json` (ticket I3b) is the authoritative companion (generated, never hand-edited; CI cross-checks runtime ⇄ sidecar). SDKs MUST NOT depend on `x-availability` reaching generated code — code-generators that surface vendor extensions may emit it as documentation, but consumers read availability from the runtime endpoint, not from the generated bindings.  The 5-value vocabulary (`stable | beta | experimental | planned | deprecated`) is defined in the `AvailabilityValue` schema. See `schemas/FORMAT.md` §Availability Taxonomy for the operational rules (parser obligation: absent = stable; per-enum-value granularity is the `per_value_availability` primitive landed via ticket I17).  **Free-text string fields: `x-string-vocabulary` (ticket [`Q79yjcFF`](https://trello.com/c/Q79yjcFF)).** A `type: string` field with no `enum` that names example values says, as data, what a client may do with them (the same marker is used in the AsyncAPI document): - `open` — a vocabulary that grows. Each published value keeps its   meaning, the SET is not closed: switch on the values you know and   handle an unknown one as the generic case (e.g. `ErrorEnvelope.error`). - `advisory` — explanatory text. Display or log it; **never switch on   it** (e.g. `SseWorkflowTerminalData.reason`). - `none` — not a vocabulary at all (an expression or an identifier,   e.g. `OptionSchema.pattern`). A field whose description hedges with \"common values\" or \"free-form\" must carry the marker; a test enforces it.  **Localisation (per ticket [I26](https://trello.com/c/rcnqwgI4)).**  Error responses + paused/blocked workflow statuses carry a localised human-readable `message` alongside a stable, never-localised `message_key`. Machine-readable fields (`error`, enum values, status codes) stay canonical English.  - **Currently committed locales:** `en-GB` only (per ticket   [`4GKyuYo6`](https://trello.com/c/4GKyuYo6)). The I26 carrier   shape (`Accept-Language` + `Content-Language` + `Vary` headers +   `locale` envelope field + `message_key` + `message_params`) is   stable and exercised; the **catalog** of translated `message`   strings is en-GB-only at runtime today. Additional locales (e.g.   `pt-PT`) will be advertised by name when their catalogs ship —   the request/response carrier shape does NOT change when a new   locale lands. Treat unrequested locales as \"machine-code +   `message_key` path is committed; localised `message` prose is   not\" until this prose enumerates them by name. - **Request:** `Accept-Language` header per RFC 9110 §12.5.4 (q-value   negotiation supported). The server selects the best-match locale   from its supported list; falls back to `en-GB` when no match —   which, until additional catalogs land, is every non-`en-GB`   `Accept-Language`. - **Response:** `Content-Language: <locale>` echo on every localised   response; `Vary: Accept-Language` on every response (CDN/cache   correctness — different `Accept-Language` requests produce   different responses). `Vary` is emitted unconditionally so the   header contract does not flip when a second locale ships. - **Fallback locale:** `en-GB` (also the canonical locale for   `message_key` translations and English `message` prose). - **SDK guidance:** switch on `error` (machine code) for typed   error branches; surface `message_key` to client-side i18n   catalogs (SDK companion work tracked at X19, cross-repo);   display `message` for end-user UI; **never parse `message` for   control flow** — it changes per locale.  Carrier shape lives on `ErrorEnvelope` (envelope-level optional `message_key` + `message` + `locale` + `message_params`) and `ValidationErrorEnvelope` (also per-`details[]` entry). Existing 402 / 403 / 422 envelopes (`BalanceExhaustedResponse`, `FeatureNotAvailableResponse`, `FeatureTierRestrictedResponse`, `WorkflowPausedDetail`) inherit the convention.  **Upload thresholds (per tickets [u0ar7Yye](https://trello.com/c/u0ar7Yye) + [58nBQLWQ](https://trello.com/c/58nBQLWQ)).** Canonical upload constants (single-shot cap, multipart chunk size, multipart concurrency default, multipart first-chunk size) live on the `UploadThresholds` schema with `const:`-pinned values. SDK generators emit these as typed binding constants so frontend / API / SDKs reference one source of truth instead of hardcoding magic numbers. A runtime `GET /api/uploads/limits` endpoint for dynamic discovery (per-tier / per-environment overrides) is a deferred follow-up.
  *
- * The version of the OpenAPI document: 2.262.0
+ * The version of the OpenAPI document: 2.263.0
  * Generated by: https://openapi-generator.tech
  * Generator version: 7.21.0
  */
@@ -35,7 +35,7 @@ use \Gisl\Generated\OpenApi\ObjectSerializer;
  * UploadThresholds Class Doc Comment
  *
  * @category Class
- * @description Canonical upload threshold constants. Per ticket [u0ar7Yye](https://trello.com/c/u0ar7Yye). All values are &#x60;const:&#x60;-pinned so SDK generators emit them as typed binding constants — frontend / API / SDKs reference these instead of hardcoding magic numbers.  These are CONTRACT VALUES, not runtime-discoverable settings. A future runtime &#x60;GET /api/uploads/limits&#x60; endpoint may overlay per-tier or per-environment overrides on top of these baselines (deferred follow-up).
+ * @description Canonical upload threshold constants. Per ticket [u0ar7Yye](https://trello.com/c/u0ar7Yye). All values are &#x60;const:&#x60;-pinned so SDK generators emit them as typed binding constants — frontend / API / SDKs reference these instead of hardcoding magic numbers.  These are CONTRACT VALUES, not runtime-discoverable settings. A future runtime &#x60;GET /api/uploads/limits&#x60; endpoint may overlay per-tier or per-environment overrides on top of these baselines (deferred follow-up).  The three &#x60;presign_ttl_*&#x60; fields are always present. They are not in &#x60;required&#x60; because no operation carries this schema, and the new-required gate refuses growth of an existing &#x60;required&#x60; list.
  * @package  Gisl\Generated\OpenApi
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
@@ -61,7 +61,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => 'int',
         'multipart_chunk_size' => 'int',
         'multipart_concurrency_default' => 'int',
-        'multipart_first_chunk_size' => 'int'
+        'multipart_first_chunk_size' => 'int',
+        'presign_ttl_min_seconds' => 'int',
+        'presign_ttl_max_seconds' => 'int',
+        'presign_ttl_duration_multiplier' => 'int'
     ];
 
     /**
@@ -75,7 +78,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => 'int64',
         'multipart_chunk_size' => 'int64',
         'multipart_concurrency_default' => null,
-        'multipart_first_chunk_size' => 'int64'
+        'multipart_first_chunk_size' => 'int64',
+        'presign_ttl_min_seconds' => null,
+        'presign_ttl_max_seconds' => null,
+        'presign_ttl_duration_multiplier' => null
     ];
 
     /**
@@ -87,7 +93,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => false,
         'multipart_chunk_size' => false,
         'multipart_concurrency_default' => false,
-        'multipart_first_chunk_size' => false
+        'multipart_first_chunk_size' => false,
+        'presign_ttl_min_seconds' => false,
+        'presign_ttl_max_seconds' => false,
+        'presign_ttl_duration_multiplier' => false
     ];
 
     /**
@@ -179,7 +188,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => 'single_shot_max_bytes',
         'multipart_chunk_size' => 'multipart_chunk_size',
         'multipart_concurrency_default' => 'multipart_concurrency_default',
-        'multipart_first_chunk_size' => 'multipart_first_chunk_size'
+        'multipart_first_chunk_size' => 'multipart_first_chunk_size',
+        'presign_ttl_min_seconds' => 'presign_ttl_min_seconds',
+        'presign_ttl_max_seconds' => 'presign_ttl_max_seconds',
+        'presign_ttl_duration_multiplier' => 'presign_ttl_duration_multiplier'
     ];
 
     /**
@@ -191,7 +203,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => 'setSingleShotMaxBytes',
         'multipart_chunk_size' => 'setMultipartChunkSize',
         'multipart_concurrency_default' => 'setMultipartConcurrencyDefault',
-        'multipart_first_chunk_size' => 'setMultipartFirstChunkSize'
+        'multipart_first_chunk_size' => 'setMultipartFirstChunkSize',
+        'presign_ttl_min_seconds' => 'setPresignTtlMinSeconds',
+        'presign_ttl_max_seconds' => 'setPresignTtlMaxSeconds',
+        'presign_ttl_duration_multiplier' => 'setPresignTtlDurationMultiplier'
     ];
 
     /**
@@ -203,7 +218,10 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         'single_shot_max_bytes' => 'getSingleShotMaxBytes',
         'multipart_chunk_size' => 'getMultipartChunkSize',
         'multipart_concurrency_default' => 'getMultipartConcurrencyDefault',
-        'multipart_first_chunk_size' => 'getMultipartFirstChunkSize'
+        'multipart_first_chunk_size' => 'getMultipartFirstChunkSize',
+        'presign_ttl_min_seconds' => 'getPresignTtlMinSeconds',
+        'presign_ttl_max_seconds' => 'getPresignTtlMaxSeconds',
+        'presign_ttl_duration_multiplier' => 'getPresignTtlDurationMultiplier'
     ];
 
     /**
@@ -251,6 +269,9 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
     public const MULTIPART_CHUNK_SIZE_NUMBER_16777216 = 16777216;
     public const MULTIPART_CONCURRENCY_DEFAULT_NUMBER_4 = 4;
     public const MULTIPART_FIRST_CHUNK_SIZE_NUMBER_8388608 = 8388608;
+    public const PRESIGN_TTL_MIN_SECONDS_NUMBER_900 = 900;
+    public const PRESIGN_TTL_MAX_SECONDS_NUMBER_7200 = 7200;
+    public const PRESIGN_TTL_DURATION_MULTIPLIER_NUMBER_2 = 2;
 
     /**
      * Gets allowable values of the enum
@@ -301,6 +322,42 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getPresignTtlMinSecondsAllowableValues()
+    {
+        return [
+            self::PRESIGN_TTL_MIN_SECONDS_NUMBER_900,
+        ];
+    }
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getPresignTtlMaxSecondsAllowableValues()
+    {
+        return [
+            self::PRESIGN_TTL_MAX_SECONDS_NUMBER_7200,
+        ];
+    }
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getPresignTtlDurationMultiplierAllowableValues()
+    {
+        return [
+            self::PRESIGN_TTL_DURATION_MULTIPLIER_NUMBER_2,
+        ];
+    }
+
+    /**
      * Associative array for storing property values
      *
      * @var mixed[]
@@ -319,6 +376,9 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('multipart_chunk_size', $data ?? [], null);
         $this->setIfExists('multipart_concurrency_default', $data ?? [], null);
         $this->setIfExists('multipart_first_chunk_size', $data ?? [], null);
+        $this->setIfExists('presign_ttl_min_seconds', $data ?? [], null);
+        $this->setIfExists('presign_ttl_max_seconds', $data ?? [], null);
+        $this->setIfExists('presign_ttl_duration_multiplier', $data ?? [], null);
     }
 
     /**
@@ -398,6 +458,45 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
                 $this->container['multipart_first_chunk_size'],
                 implode("', '", $allowedValues)
             );
+        }
+
+        $allowedValues = $this->getPresignTtlMinSecondsAllowableValues();
+        if (!is_null($this->container['presign_ttl_min_seconds']) && !in_array($this->container['presign_ttl_min_seconds'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'presign_ttl_min_seconds', must be one of '%s'",
+                $this->container['presign_ttl_min_seconds'],
+                implode("', '", $allowedValues)
+            );
+        }
+
+        if (!is_null($this->container['presign_ttl_min_seconds']) && ($this->container['presign_ttl_min_seconds'] < 1)) {
+            $invalidProperties[] = "invalid value for 'presign_ttl_min_seconds', must be bigger than or equal to 1.";
+        }
+
+        $allowedValues = $this->getPresignTtlMaxSecondsAllowableValues();
+        if (!is_null($this->container['presign_ttl_max_seconds']) && !in_array($this->container['presign_ttl_max_seconds'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'presign_ttl_max_seconds', must be one of '%s'",
+                $this->container['presign_ttl_max_seconds'],
+                implode("', '", $allowedValues)
+            );
+        }
+
+        if (!is_null($this->container['presign_ttl_max_seconds']) && ($this->container['presign_ttl_max_seconds'] < 1)) {
+            $invalidProperties[] = "invalid value for 'presign_ttl_max_seconds', must be bigger than or equal to 1.";
+        }
+
+        $allowedValues = $this->getPresignTtlDurationMultiplierAllowableValues();
+        if (!is_null($this->container['presign_ttl_duration_multiplier']) && !in_array($this->container['presign_ttl_duration_multiplier'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'presign_ttl_duration_multiplier', must be one of '%s'",
+                $this->container['presign_ttl_duration_multiplier'],
+                implode("', '", $allowedValues)
+            );
+        }
+
+        if (!is_null($this->container['presign_ttl_duration_multiplier']) && ($this->container['presign_ttl_duration_multiplier'] < 1)) {
+            $invalidProperties[] = "invalid value for 'presign_ttl_duration_multiplier', must be bigger than or equal to 1.";
         }
 
         return $invalidProperties;
@@ -564,6 +663,132 @@ class UploadThresholds implements ModelInterface, ArrayAccess, \JsonSerializable
             );
         }
         $this->container['multipart_first_chunk_size'] = $multipart_first_chunk_size;
+
+        return $this;
+    }
+
+    /**
+     * Gets presign_ttl_min_seconds
+     *
+     * @return int|null
+     */
+    public function getPresignTtlMinSeconds()
+    {
+        return $this->container['presign_ttl_min_seconds'];
+    }
+
+    /**
+     * Sets presign_ttl_min_seconds
+     *
+     * @param int|null $presign_ttl_min_seconds The shortest lifetime, in seconds, of a pre-signed part URL (`PresignedUrlPart.expires_at`). Initiate never signs a shorter URL, however small the file.
+     *
+     * @return self
+     */
+    public function setPresignTtlMinSeconds($presign_ttl_min_seconds)
+    {
+        if (is_null($presign_ttl_min_seconds)) {
+            throw new \InvalidArgumentException('non-nullable presign_ttl_min_seconds cannot be null');
+        }
+        $allowedValues = $this->getPresignTtlMinSecondsAllowableValues();
+        if (!in_array($presign_ttl_min_seconds, $allowedValues, true)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'presign_ttl_min_seconds', must be one of '%s'",
+                    $presign_ttl_min_seconds,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+
+        if (($presign_ttl_min_seconds < 1)) {
+            throw new \InvalidArgumentException('invalid value for $presign_ttl_min_seconds when calling UploadThresholds., must be bigger than or equal to 1.');
+        }
+
+        $this->container['presign_ttl_min_seconds'] = $presign_ttl_min_seconds;
+
+        return $this;
+    }
+
+    /**
+     * Gets presign_ttl_max_seconds
+     *
+     * @return int|null
+     */
+    public function getPresignTtlMaxSeconds()
+    {
+        return $this->container['presign_ttl_max_seconds'];
+    }
+
+    /**
+     * Sets presign_ttl_max_seconds
+     *
+     * @param int|null $presign_ttl_max_seconds The longest lifetime, in seconds, of a pre-signed part URL. It caps the initiate rule (`presign_ttl_duration_multiplier`). `POST /api/uploads/multipart/{uploadId}/presign` signs every URL with exactly this lifetime. An upload that outlives a URL re-presigns the parts it still needs.
+     *
+     * @return self
+     */
+    public function setPresignTtlMaxSeconds($presign_ttl_max_seconds)
+    {
+        if (is_null($presign_ttl_max_seconds)) {
+            throw new \InvalidArgumentException('non-nullable presign_ttl_max_seconds cannot be null');
+        }
+        $allowedValues = $this->getPresignTtlMaxSecondsAllowableValues();
+        if (!in_array($presign_ttl_max_seconds, $allowedValues, true)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'presign_ttl_max_seconds', must be one of '%s'",
+                    $presign_ttl_max_seconds,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+
+        if (($presign_ttl_max_seconds < 1)) {
+            throw new \InvalidArgumentException('invalid value for $presign_ttl_max_seconds when calling UploadThresholds., must be bigger than or equal to 1.');
+        }
+
+        $this->container['presign_ttl_max_seconds'] = $presign_ttl_max_seconds;
+
+        return $this;
+    }
+
+    /**
+     * Gets presign_ttl_duration_multiplier
+     *
+     * @return int|null
+     */
+    public function getPresignTtlDurationMultiplier()
+    {
+        return $this->container['presign_ttl_duration_multiplier'];
+    }
+
+    /**
+     * Sets presign_ttl_duration_multiplier
+     *
+     * @param int|null $presign_ttl_duration_multiplier On `POST /api/uploads/multipart/initiate`, each URL lifetime is the server's estimate of the upload duration from the file size, times this factor, clamped between `presign_ttl_min_seconds` and `presign_ttl_max_seconds`.
+     *
+     * @return self
+     */
+    public function setPresignTtlDurationMultiplier($presign_ttl_duration_multiplier)
+    {
+        if (is_null($presign_ttl_duration_multiplier)) {
+            throw new \InvalidArgumentException('non-nullable presign_ttl_duration_multiplier cannot be null');
+        }
+        $allowedValues = $this->getPresignTtlDurationMultiplierAllowableValues();
+        if (!in_array($presign_ttl_duration_multiplier, $allowedValues, true)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'presign_ttl_duration_multiplier', must be one of '%s'",
+                    $presign_ttl_duration_multiplier,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+
+        if (($presign_ttl_duration_multiplier < 1)) {
+            throw new \InvalidArgumentException('invalid value for $presign_ttl_duration_multiplier when calling UploadThresholds., must be bigger than or equal to 1.');
+        }
+
+        $this->container['presign_ttl_duration_multiplier'] = $presign_ttl_duration_multiplier;
 
         return $this;
     }
