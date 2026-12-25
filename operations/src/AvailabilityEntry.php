@@ -16,11 +16,14 @@ final class AvailabilityEntry
      *   NOT emitted into this typed binding (baking a mutable server policy
      *   into a version-pinned artifact would go stale; see ADR-0011). Do NOT
      *   preflight per-tier size/duration off this field — you will understate
-     *   higher-tier caps. There is no read-ahead per-tier-cap API today
-     *   (tracked as a follow-up). The caps that applied to a given upload are
-     *   reported on a successful UploadResponse's constraints_applied; when a
-     *   limit is exceeded the SDK raises its upload-cap-exceeded error (the
-     *   413 absolute-cap path is a plain envelope with no typed payload).
+     *   higher-tier caps. Read the caller's size cap ahead with
+     *   `GislClient::getAccountLimits()`. The caps that applied to a given
+     *   upload are reported on a successful UploadResponse's
+     *   constraints_applied. An over-tier file raises `GislTierRestrictedError`
+     *   (restriction kind
+     *   {@see \Gisl\Generated\OpenApi\Model\TierRestrictionKind::FILE_SIZE});
+     *   the 413 absolute cap raises `GislUploadCapExceededError` (a plain
+     *   envelope, no typed payload).
      */
     public function __construct(
         public readonly ?string $availability = null,
