@@ -64,6 +64,7 @@ namespace Gisl\Generated\Operations;
  *     terminal_only: bool,
  *     feeds: array<string, list<int>>
  * }
+ * @phpstan-type MediaTypeShape array{extensions: list<string>, alias_of: string|null}
  */
 final class OperationFacts
 {
@@ -3271,6 +3272,86 @@ final class OperationFacts
             'feeds' => ['planned' => [6, 22, 70, 135, 138], 'beta' => [37, 59, 84, 104, 120, 140]],
         ],
     ];
+
+    /**
+     * Per MIME: its file extensions, and `alias_of`, the MIME it is another spelling of (null if none).
+     *
+     * @var array<string, MediaTypeShape>
+     */
+    public const MEDIA_TYPES = [
+        'application/epub+zip' => ['extensions' => ['epub'], 'alias_of' => null],
+        'application/gzip' => ['extensions' => ['tar.gz'], 'alias_of' => null],
+        'application/pdf' => ['extensions' => ['pdf'], 'alias_of' => null],
+        'application/vnd.oasis.opendocument.presentation' => ['extensions' => ['odp'], 'alias_of' => null],
+        'application/vnd.oasis.opendocument.spreadsheet' => ['extensions' => ['ods'], 'alias_of' => null],
+        'application/vnd.oasis.opendocument.text' => ['extensions' => ['odt'], 'alias_of' => null],
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => ['extensions' => ['pptx'], 'alias_of' => null],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => ['extensions' => ['xlsx'], 'alias_of' => null],
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['extensions' => ['docx'], 'alias_of' => null],
+        'application/zip' => ['extensions' => ['zip'], 'alias_of' => null],
+        'audio/aac' => ['extensions' => ['aac'], 'alias_of' => null],
+        'audio/flac' => ['extensions' => ['flac'], 'alias_of' => null],
+        'audio/mp4' => ['extensions' => ['m4a'], 'alias_of' => null],
+        'audio/mpeg' => ['extensions' => ['mp3'], 'alias_of' => null],
+        'audio/ogg' => ['extensions' => ['ogg', 'opus'], 'alias_of' => null],
+        'audio/opus' => ['extensions' => ['opus'], 'alias_of' => 'audio/ogg'],
+        'audio/wav' => ['extensions' => ['wav'], 'alias_of' => null],
+        'audio/x-m4a' => ['extensions' => ['m4a'], 'alias_of' => 'audio/mp4'],
+        'audio/x-wav' => ['extensions' => ['wav'], 'alias_of' => 'audio/wav'],
+        'image/avif' => ['extensions' => ['avif'], 'alias_of' => null],
+        'image/bmp' => ['extensions' => ['bmp'], 'alias_of' => null],
+        'image/gif' => ['extensions' => ['gif'], 'alias_of' => null],
+        'image/heic' => ['extensions' => ['heic'], 'alias_of' => null],
+        'image/heif' => ['extensions' => ['heif'], 'alias_of' => null],
+        'image/jpeg' => ['extensions' => ['jpg', 'jpeg'], 'alias_of' => null],
+        'image/png' => ['extensions' => ['png'], 'alias_of' => null],
+        'image/svg+xml' => ['extensions' => ['svg'], 'alias_of' => null],
+        'image/tiff' => ['extensions' => ['tiff', 'tif'], 'alias_of' => null],
+        'image/vnd.microsoft.icon' => ['extensions' => ['ico'], 'alias_of' => null],
+        'image/webp' => ['extensions' => ['webp'], 'alias_of' => null],
+        'video/mp4' => ['extensions' => ['mp4', 'm4v'], 'alias_of' => null],
+        'video/ogg' => ['extensions' => ['ogv'], 'alias_of' => null],
+        'video/quicktime' => ['extensions' => ['mov'], 'alias_of' => null],
+        'video/webm' => ['extensions' => ['webm'], 'alias_of' => null],
+        'video/x-matroska' => ['extensions' => ['mkv'], 'alias_of' => null],
+    ];
+
+    /**
+     * MIME prefixes of the uploads the API sends to the upload probe.
+     *
+     * @var list<string>
+     */
+    public const PROBED_UPLOAD_MIME_PREFIXES = ['video/', 'audio/'];
+
+    /**
+     * MIMEs of the uploads the API sends to the upload probe.
+     *
+     * @var list<string>
+     */
+    public const PROBED_UPLOAD_MIMES = [
+        'application/pdf', 'application/epub+zip',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet',
+        'application/vnd.oasis.opendocument.presentation',
+    ];
+
+    /**
+     * Whether the API sends an upload of this MIME to the upload probe. The contract's rule
+     * (schemas/media-types.yaml): an upload is probed when its MIME starts with a `mime_prefixes`
+     * entry or is one of `mimes`. The MIME is compared as given.
+     */
+    public static function isProbedUpload(string $mime): bool
+    {
+        foreach (self::PROBED_UPLOAD_MIME_PREFIXES as $prefix) {
+            if (\str_starts_with($mime, $prefix)) {
+                return true;
+            }
+        }
+
+        return \in_array($mime, self::PROBED_UPLOAD_MIMES, true);
+    }
 
     /** @codeCoverageIgnore */
     private function __construct()

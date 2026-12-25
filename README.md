@@ -27,8 +27,9 @@ the wrong package.** The field was introduced after 0.62.0.
 - `availability/availability.json` — per-endpoint availability. **`planned` means the endpoint is
   declared but not necessarily implemented or routed**; check before building against it.
 - The operation facts (operations, inputs, roles, mime groups, limits, option defaults and bounds, chain
-  matrix), generated from the contract: npm `@giveitsmaller/contracts/operation-facts` and
-  `operation-facts/operation-facts.json`; Composer `Gisl\Generated\Operations\OperationFacts`.
+  matrix, media types, the probed upload lists and `isProbedUpload`), generated from the contract: npm
+  `@giveitsmaller/contracts/operation-facts` and `operation-facts/operation-facts.json`; Composer
+  `Gisl\Generated\Operations\OperationFacts`.
 
 ## Related packages
 
