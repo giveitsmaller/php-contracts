@@ -11,16 +11,16 @@ final class AudioToVideoMetadata
     public static function instance(): OperationMetadata
     {
         return new OperationMetadata(
-            availability: 'planned',
+            availability: 'beta',
             sole_op: true,
             features: [],
             mime_groups: [
                 'audio' => new MimeGroupMetadata(
                     processing_class: [
                         'short_form' => new AvailabilityEntry(
-                            availability: 'planned',
+                            availability: 'beta',
                             constraints: new ProcessingClassConstraints(
-                                max_input_duration: 'PT29M43S',
+                                max_input_duration: 'PT25M25S',
                             ),
                         ),
                         'long_form' => new AvailabilityEntry(

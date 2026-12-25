@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.258.0",
+  "schema_version": "2.261.0",
   "generated_by": "scripts/build-chain-matrix.py",
   "description": "Which operation outputs can feed which operation inputs, with each cell's availability. The same matrix as docs/matrices/operation-chains.md; a row lists only the downstream input slots it can feed.",
   "output_format_to_mime_by_group": {
@@ -1200,7 +1200,7 @@
       "operation": "audio_to_video",
       "mime_group": "audio",
       "output_mime": "video/mp4",
-      "availability": "planned",
+      "availability": "beta",
       "terminal_only": false,
       "note": "output_format=mp4",
       "feeds": [
@@ -1220,13 +1220,13 @@
           "operation": "compress",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "convert",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "custom_luma",
@@ -1238,19 +1238,19 @@
           "operation": "merge",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "split",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "thumbnail",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "transform",
@@ -1262,13 +1262,13 @@
           "operation": "video_text_watermark",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "video_watermark",
           "mime_group": "video",
           "input_mime": "video/mp4",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -6197,7 +6197,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mpeg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6250,7 +6250,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/aac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6303,7 +6303,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/ogg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6356,7 +6356,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/flac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6403,7 +6403,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "compress",
@@ -6450,7 +6450,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mpeg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6503,7 +6503,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/aac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6556,7 +6556,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/ogg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6609,7 +6609,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/ogg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6662,7 +6662,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/flac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6715,7 +6715,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/wav",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -6899,7 +6899,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -8385,7 +8385,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -8539,7 +8539,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -8814,7 +8814,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -8958,7 +8958,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mpeg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -9011,7 +9011,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/aac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -9064,7 +9064,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/ogg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -9117,7 +9117,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/ogg",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -9170,7 +9170,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/flac",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -9223,7 +9223,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/wav",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "audio_watermark",
@@ -10050,7 +10050,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     },
@@ -10144,7 +10144,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "compress",
@@ -10185,7 +10185,7 @@
           "operation": "audio_to_video",
           "mime_group": "audio",
           "input_mime": "audio/mp4",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "compress",
@@ -12331,7 +12331,7 @@
       "operation": "video_watermark",
       "mime_group": "video_webm",
       "output_mime": "video/webm",
-      "availability": "planned",
+      "availability": "beta",
       "terminal_only": false,
       "note": "output MIME = input MIME (no output_format/type/format)",
       "feeds": [
@@ -12351,13 +12351,13 @@
           "operation": "compress",
           "mime_group": "video",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "convert",
           "mime_group": "video",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "custom_luma",
@@ -12369,19 +12369,19 @@
           "operation": "merge",
           "mime_group": "video",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "split",
           "mime_group": "video",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "thumbnail",
           "mime_group": "video",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         },
         {
           "operation": "transform",
@@ -12399,7 +12399,7 @@
           "operation": "video_watermark",
           "mime_group": "video_webm",
           "input_mime": "video/webm",
-          "availability": "planned"
+          "availability": "beta"
         }
       ]
     }

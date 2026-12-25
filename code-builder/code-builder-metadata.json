@@ -730,7 +730,7 @@
       "accepts": [
         "audio"
       ],
-      "availability": "planned",
+      "availability": "beta",
       "input": {
         "max": 2,
         "min": 1,
@@ -743,6 +743,7 @@
       "input_model": "multi",
       "media_groups": {
         "audio": {
+          "input_size_bound": "processing_time",
           "media_group": "audio",
           "mimes": [
             "audio/mpeg",
@@ -760,17 +761,17 @@
               "default": "#000000",
               "description": "Hex `#RRGGBB` solid background colour. Used only when\n`overlay` is omitted (no image input). When an `overlay`\nimage is provided, the background colour is invisible\nbehind the image (subject to `image_fit`).\n",
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "backgroundColor",
               "type": "string"
             },
             "framerate": {
               "default": 2,
-              "description": "Output video framerate. Default `2` fps keeps the file size\ntiny for the common case of a single still overlay. Raise for\nanimated overlays (not supported in V1 \u2014 overlay must be\na still image) or platform requirements (e.g. YouTube\nrecommends 24+ fps; some platforms accept lower).\n",
-              "max": 60,
+              "description": "Output video framerate. The default `2` fps keeps the file size\ntiny for the common case of a single still overlay (the overlay\nmust be a still image).\n",
+              "max": 2,
               "min": 1,
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "framerate",
               "type": "integer"
             },
@@ -778,13 +779,13 @@
               "default": "contain",
               "description": "How to fit the overlay image into the output frame.\n`contain` = letterbox (preserve aspect ratio, may show\nbackground); `cover` = crop (fill the frame, may crop\nthe image); `stretch` = distort to fit (preserves no\naspect ratio). Default `contain` preserves the image\naesthetic.\n",
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "imageFit",
               "type": "enum",
               "value_exposure": {
-                "contain": "coming_soon",
-                "cover": "coming_soon",
-                "stretch": "coming_soon"
+                "contain": "expose",
+                "cover": "expose",
+                "stretch": "expose"
               },
               "values": [
                 "contain",
@@ -796,11 +797,11 @@
               "default": "mp4",
               "description": "Output container format. V1 supports `mp4` only; webm and mov\nare planned additions.\n",
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "outputFormat",
               "type": "enum",
               "value_exposure": {
-                "mp4": "coming_soon"
+                "mp4": "expose"
               },
               "values": [
                 "mp4"
@@ -810,13 +811,13 @@
               "default": "hd_720p",
               "description": "Output video resolution. `hd_720p` = 1280\u00d7720 (default),\n`fhd_1080p` = 1920\u00d71080, `sd_480p` = 854\u00d7480. Choose\nlower for small file size; higher when the overlay image\nquality warrants it.\n",
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "outputResolution",
               "type": "enum",
               "value_exposure": {
-                "fhd_1080p": "coming_soon",
-                "hd_720p": "coming_soon",
-                "sd_480p": "coming_soon"
+                "fhd_1080p": "expose",
+                "hd_720p": "expose",
+                "sd_480p": "expose"
               },
               "values": [
                 "hd_720p",
@@ -836,12 +837,12 @@
               }
             },
             "short_form": {
-              "availability": "planned",
+              "availability": "beta",
               "ceiling_basis": {
-                "max_input_duration": "unproven"
+                "max_input_duration": "proven"
               },
               "constraints": {
-                "max_input_duration": "PT29M43S"
+                "max_input_duration": "PT25M25S"
               }
             }
           }
@@ -4909,7 +4910,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 10.0,
               "min": 0,
               "origin": "contract",
@@ -5072,7 +5073,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 10.0,
               "min": 0,
               "origin": "contract",
@@ -5842,7 +5843,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 5.0,
               "min": 0.1,
               "origin": "contract",
@@ -8419,7 +8420,7 @@
                 "unknown": {
                   "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M15S"
+                    "max_input_duration": "PT1M28S"
                   }
                 }
               }
@@ -8595,7 +8596,7 @@
           }
         },
         "video_webm": {
-          "availability": "planned",
+          "availability": "beta",
           "media_group": "video",
           "mimes": [
             "video/webm"
@@ -8605,19 +8606,19 @@
               "default": "bottom_right",
               "description": "Where the watermark is placed on each frame, on a 3x3 grid (the same positions as image and text watermarks). With `center`, `margin_x` / `margin_y` are ignored.",
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "anchor",
               "type": "enum",
               "value_exposure": {
-                "bottom_center": "coming_soon",
-                "bottom_left": "coming_soon",
-                "bottom_right": "coming_soon",
-                "center": "coming_soon",
-                "center_left": "coming_soon",
-                "center_right": "coming_soon",
-                "top_center": "coming_soon",
-                "top_left": "coming_soon",
-                "top_right": "coming_soon"
+                "bottom_center": "expose",
+                "bottom_left": "expose",
+                "bottom_right": "expose",
+                "center": "expose",
+                "center_left": "expose",
+                "center_right": "expose",
+                "top_center": "expose",
+                "top_left": "expose",
+                "top_right": "expose"
               },
               "values": [
                 "top_left",
@@ -8636,7 +8637,7 @@
               "description": "Horizontal offset from the anchor as pixels (e.g. \"40px\")\nor percentage of video frame width (e.g. \"5%\"). Direction\nis anchor-relative \u2014 positive moves toward the frame\ncentre.\n\n**Defaults to `2%`, i.e. INSET from the frame edge**, because\na watermark flush against the edge is the wrong default for\nvideo: player chrome, safe-area cropping and letterboxing all\neat the outermost pixels. **A true flush remains available by\npassing `\"0px\"` explicitly.**\n\n**`anchor: center`: margins are IGNORED.** The centre is the\ncentre \u2014 there is no anchor-relative direction \u2014 so this is a\nsilent no-op rather than a rejection. See the `anchor`\ndescription for why a rejection is not usable with a non-zero\ndefault.\n",
               "origin": "contract",
               "pattern": "^\\d+(\\.\\d+)?(px|%)$",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "marginX",
               "type": "string"
             },
@@ -8645,7 +8646,7 @@
               "description": "Vertical offset from the anchor as pixels or percentage of\nvideo frame height. Anchor-relative; positive moves toward\nthe frame centre.\n\n**Defaults to `2%` (inset), for the reasons on `margin_x`**;\n`\"0px\"` still gives a true flush. **`anchor: center`: margins\nare IGNORED**, same as `margin_x`.\n",
               "origin": "contract",
               "pattern": "^\\d+(\\.\\d+)?(px|%)$",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "marginY",
               "type": "string"
             },
@@ -8655,7 +8656,7 @@
               "max": 1.0,
               "min": 0.0,
               "origin": "contract",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "opacity",
               "type": "float"
             },
@@ -8663,7 +8664,7 @@
               "description": "Optional overlay width as pixels or percentage of video\nframe width. Aspect ratio preserved. Omit to use the\noriginal overlay size.\n",
               "origin": "contract",
               "pattern": "^\\d+(\\.\\d+)?(px|%)$",
-              "sdk_exposure": "coming_soon",
+              "sdk_exposure": "expose",
               "surface_key": "overlayWidth",
               "type": "string"
             }
@@ -8689,7 +8690,7 @@
               }
             },
             "short_form": {
-              "availability": "planned",
+              "availability": "beta",
               "ceiling_basis": {
                 "max_input_duration": "unproven",
                 "max_input_size_bytes": "unproven"
@@ -8704,31 +8705,21 @@
                   "basis": "not_served"
                 },
                 "le_720p": {
-                  "basis": "measured",
+                  "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M36S"
-                  },
-                  "derivation": {
-                    "cap_s": 504,
-                    "intercept_s": -0.9,
-                    "slope_s_per_s": 2.336
+                    "max_input_duration": "PT2M10S"
                   }
                 },
                 "p1080": {
-                  "basis": "measured",
+                  "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT1M35S"
-                  },
-                  "derivation": {
-                    "cap_s": 504,
-                    "intercept_s": 1.2,
-                    "slope_s_per_s": 5.262
+                    "max_input_duration": "PT55S"
                   }
                 },
                 "unknown": {
                   "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M36S"
+                    "max_input_duration": "PT55S"
                   }
                 }
               }
@@ -8743,7 +8734,7 @@
     }
   },
   "preset_config_hash": "sha256:605a1c44be4b67f9a50467897598b6d6b10bad16ad76c1572d13b5191a2c5a2d",
-  "schema_version": "2.258.0",
+  "schema_version": "2.261.0",
   "sdk_spec_version": "2.28.0",
-  "source_hash": "sha256:c6647782dfbdb1efe29dfb00f558fcebc2302101d025fdbc21685846ad27211f"
+  "source_hash": "sha256:3c04015bb83062f0177ad52a8cd281d2427ec6d767c4363a3d3be094534e5f0c"
 }

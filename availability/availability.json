@@ -1,6 +1,6 @@
 {
   "capabilities_profile": "baseline",
-  "capabilities_version": 304,
+  "capabilities_version": 309,
   "endpoints": {
     "DELETE /api/auth/account": {
       "auth": "required",
@@ -358,6 +358,190 @@
   },
   "environment": "baseline",
   "generated_at": null,
+  "media_types": {
+    "application/epub+zip": {
+      "extensions": [
+        "epub"
+      ]
+    },
+    "application/gzip": {
+      "extensions": [
+        "tar.gz"
+      ]
+    },
+    "application/pdf": {
+      "extensions": [
+        "pdf"
+      ]
+    },
+    "application/vnd.oasis.opendocument.presentation": {
+      "extensions": [
+        "odp"
+      ]
+    },
+    "application/vnd.oasis.opendocument.spreadsheet": {
+      "extensions": [
+        "ods"
+      ]
+    },
+    "application/vnd.oasis.opendocument.text": {
+      "extensions": [
+        "odt"
+      ]
+    },
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+      "extensions": [
+        "pptx"
+      ]
+    },
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+      "extensions": [
+        "xlsx"
+      ]
+    },
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+      "extensions": [
+        "docx"
+      ]
+    },
+    "application/zip": {
+      "extensions": [
+        "zip"
+      ]
+    },
+    "audio/aac": {
+      "extensions": [
+        "aac"
+      ]
+    },
+    "audio/flac": {
+      "extensions": [
+        "flac"
+      ]
+    },
+    "audio/mp4": {
+      "extensions": [
+        "m4a"
+      ]
+    },
+    "audio/mpeg": {
+      "extensions": [
+        "mp3"
+      ]
+    },
+    "audio/ogg": {
+      "extensions": [
+        "ogg",
+        "opus"
+      ]
+    },
+    "audio/opus": {
+      "alias_of": "audio/ogg",
+      "extensions": [
+        "opus"
+      ]
+    },
+    "audio/wav": {
+      "extensions": [
+        "wav"
+      ]
+    },
+    "audio/x-m4a": {
+      "alias_of": "audio/mp4",
+      "extensions": [
+        "m4a"
+      ]
+    },
+    "audio/x-wav": {
+      "alias_of": "audio/wav",
+      "extensions": [
+        "wav"
+      ]
+    },
+    "image/avif": {
+      "extensions": [
+        "avif"
+      ]
+    },
+    "image/bmp": {
+      "extensions": [
+        "bmp"
+      ]
+    },
+    "image/gif": {
+      "extensions": [
+        "gif"
+      ]
+    },
+    "image/heic": {
+      "extensions": [
+        "heic"
+      ]
+    },
+    "image/heif": {
+      "extensions": [
+        "heif"
+      ]
+    },
+    "image/jpeg": {
+      "extensions": [
+        "jpg",
+        "jpeg"
+      ]
+    },
+    "image/png": {
+      "extensions": [
+        "png"
+      ]
+    },
+    "image/svg+xml": {
+      "extensions": [
+        "svg"
+      ]
+    },
+    "image/tiff": {
+      "extensions": [
+        "tiff",
+        "tif"
+      ]
+    },
+    "image/vnd.microsoft.icon": {
+      "extensions": [
+        "ico"
+      ]
+    },
+    "image/webp": {
+      "extensions": [
+        "webp"
+      ]
+    },
+    "video/mp4": {
+      "extensions": [
+        "mp4",
+        "m4v"
+      ]
+    },
+    "video/ogg": {
+      "extensions": [
+        "ogv"
+      ]
+    },
+    "video/quicktime": {
+      "extensions": [
+        "mov"
+      ]
+    },
+    "video/webm": {
+      "extensions": [
+        "webm"
+      ]
+    },
+    "video/x-matroska": {
+      "extensions": [
+        "mkv"
+      ]
+    }
+  },
   "operations": {
     "archive": {
       "accepts_mixed_types": true,
@@ -754,13 +938,14 @@
       "sole_op": true
     },
     "audio_to_video": {
-      "availability": "planned",
+      "availability": "beta",
       "default": false,
-      "description": "Produce a video from an audio input plus an OPTIONAL still image\noverlay. Use cases: podcast \u2192 YouTube uploads, audio-only tracks\nthat need a video container for platforms requiring it, branded\naudio releases with a static cover image.\n\n**Role asymmetry.** First role-based operation on the contract\nwith an OPTIONAL role \u2014 REQUIRED `base` (audio source) +\nOPTIONAL `overlay` (still image, 0..1). When `overlay` is\nomitted, the video uses a solid `background_color`. The\nmachine-readable cardinality lives in `per_role_cardinality`\non this schema.\n\n**Overlay types.** The `overlay` must be a still `image/png`,\n`image/jpeg` or a non-animated `image/webp`. The worker reads the\noverlay's first bytes and refuses any other type, and an animated\nWebP, with `invalid_format` before it encodes anything. The API\nchecks the role counts at create, not the overlay's type, so\nanother image type is accepted at create and then fails.\n\n**Input vs output asymmetry.** The single `mime_groups.audio`\nblock keys the INPUT MIME family (the `base` role input is\naudio). The OUTPUT is always video \u2014 `output_format` controls\nthe container; `mime_groups` is NOT the output type. Mirrors\nthe `audio_overlay.video` group pattern (input-keyed).\n\nRe-encode required (audio \u2192 video composition always re-encodes).\nA lower framerate plus still-image tuning keeps file size tiny\nwhen the overlay is a still image (the common case).\n\n`availability: planned` \u2014 withdrawn 2026-09-15. The measured encode cost\n(a per-second rate PLUS A FIXED COST) puts the advertised PT2H at more than\ntwice the 900 s Lambda platform maximum. \u26a0\ufe0f The fixed cost is not a rounding\ndetail: dropping it moves the in-flight boundary by tens of seconds. The\nfigures are in the CHANGELOG entry for 2.203.0, derived and tested from the\ndivergence register (6gdvD3yZ). Workflow-create returns `feature_not_available` (422).\n\n\u26a0\ufe0f An already-accepted workflow is NOT cancelled \u2014 availability is checked at\ncreate \u2014 and it is NOT thereby doomed. \u26d4 DO NOT READ THIS AS \"in-flight work\nfails\": the 60 s and 120 s cells behind this withdrawal both COMPLETED WITH\nOUTPUT, which is precisely why the evidence is arithmetic rather than a kill.\nWhat fails is an accepted workflow whose OUTPUT DURATION exceeds the derived ceiling (`evidence.derived.ceiling_s` in the register)\n\u26a0\ufe0f ON THE INPUT THE RATE WAS MEASURED WITH \u2014 a real photographic 1080p STILL\nplus looped real audio \u2014 the point at which the measured rate plus the fixed\ncost reaches the SERVED cap (the worker's 600 s times the register's\n`headroom`, kikOfB6G), not the raw cap. The still's resolution no longer drives\nthe time: since the worker fits the still ONCE (lambdas 5pWDD20e, 2026-10-06), a\n4K still measures within 2% of a 1080p one, so the short_form ceiling below is\nset by the slowest OUTPUT resolution measured. Measured figures and the conditions for re-listing are in the\nCHANGELOG entry for 2.203.0 \u2014 the only one of the two records that is\nPUBLISHED (`schemas/manifest-divergence-register.yaml` is working material\nfor the drift gate and is not in the npm tarball).\n",
+      "description": "Produce a video from an audio input plus an OPTIONAL still image\noverlay. Use cases: podcast \u2192 YouTube uploads, audio-only tracks\nthat need a video container for platforms requiring it, branded\naudio releases with a static cover image.\n\n**Role asymmetry.** First role-based operation on the contract\nwith an OPTIONAL role \u2014 REQUIRED `base` (audio source) +\nOPTIONAL `overlay` (still image, 0..1). When `overlay` is\nomitted, the video uses a solid `background_color`. The\nmachine-readable cardinality lives in `per_role_cardinality`\non this schema.\n\n**Overlay types.** The `overlay` must be a still `image/png`,\n`image/jpeg` or a non-animated `image/webp`. The worker reads the\noverlay's first bytes and refuses any other type, and an animated\nWebP, with `invalid_format` before it encodes anything. The API\nchecks the role counts at create, not the overlay's type, so\nanother image type is accepted at create and then fails.\n\n**Input vs output asymmetry.** The single `mime_groups.audio`\nblock keys the INPUT MIME family (the `base` role input is\naudio). The OUTPUT is always video \u2014 `output_format` controls\nthe container; `mime_groups` is NOT the output type. Mirrors\nthe `audio_overlay.video` group pattern (input-keyed).\n\nRe-encode required (audio \u2192 video composition always re-encodes).\nA lower framerate plus still-image tuning keeps file size tiny\nwhen the overlay is a still image (the common case).\n\nHistory. Withdrawn on 2026-09-15: the advertised PT2H could not finish\ninside the worker's encode cap (figures in the CHANGELOG entry for\n2.203.0). Re-listed on the lambdas staging record DOC2973 of\n2026-12-24 (revisions 2 to 4, image git-dc2ac8f; card fX8I76ko,\ndirector decision D1576) at the `short_form` ceiling below. Staging\nran every offered output size at 2 fps; the lower `framerate` value\nwas not run. The worker's own FFmpeg budget binds, not the Lambda\ntimeout. The record and the rule that sets the ceiling are in the\nCHANGELOG entry that carries this change.\n\nAn input longer than the `short_form` ceiling has no serving route:\nno worker route serves `long_form` (the Fargate route).\n",
       "input_model": "multi",
       "max_inputs": 2,
       "mime_groups": {
         "audio": {
+          "input_size_bound": "processing_time",
           "mimes": [
             "audio/mpeg",
             "audio/aac",
@@ -780,8 +965,8 @@
             },
             "framerate": {
               "default": 2,
-              "description": "Output video framerate. Default `2` fps keeps the file size\ntiny for the common case of a single still overlay. Raise for\nanimated overlays (not supported in V1 \u2014 overlay must be\na still image) or platform requirements (e.g. YouTube\nrecommends 24+ fps; some platforms accept lower).\n",
-              "max": 60,
+              "description": "Output video framerate. The default `2` fps keeps the file size\ntiny for the common case of a single still overlay (the overlay\nmust be a still image).\n",
+              "max": 2,
               "min": 1,
               "type": "integer"
             },
@@ -825,12 +1010,12 @@
               }
             },
             "short_form": {
-              "availability": "planned",
+              "availability": "beta",
               "ceiling_basis": {
-                "max_input_duration": "unproven"
+                "max_input_duration": "proven"
               },
               "constraints": {
-                "max_input_duration": "PT29M43S"
+                "max_input_duration": "PT25M25S"
               }
             }
           }
@@ -3559,7 +3744,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 10.0,
               "min": 0,
               "type": "float"
@@ -3667,7 +3852,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 10.0,
               "min": 0,
               "type": "float"
@@ -4244,7 +4429,7 @@
               "depends_on": {
                 "transition": "crossfade"
               },
-              "description": "Override crossfade duration for this join point",
+              "description": "Override crossfade duration for this join point. Applies only when this input's own `transition` is `crossfade`. An inherited operation-level `transition` does not count, and the value is then refused (FORMAT.md depends_on rule 4).",
               "max": 5.0,
               "min": 0.1,
               "type": "float"
@@ -4584,6 +4769,7 @@
         }
       },
       "input_model": "single",
+      "max_outputs": 200,
       "mime_groups": {
         "audio": {
           "availability": "beta",
@@ -6051,7 +6237,7 @@
                 "unknown": {
                   "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M15S"
+                    "max_input_duration": "PT1M28S"
                   }
                 }
               }
@@ -6064,7 +6250,7 @@
     "video_watermark": {
       "availability": "beta",
       "default": false,
-      "description": "Apply an image overlay onto a base video\nasset. Multi-input role-based:\nexactly one input with `role: base` (the source video) + exactly\none with `role: overlay` (the watermark image). Each input is a\na multi-input source \u2014 an external_import handle, a vault connection,\nor an upstream `job_output` (uploads are NOT referenced directly\ninside inputs[]). To use an uploaded base or overlay, feed it through\na `passthrough` source job and reference it via `{ type: job_output,\nfrom: <id> }` (per ticket 4som89Uh).\n\n**Dedicated operation, not an extension of `image_watermark`.**\n`image_watermark` handles image-on-image overlay only.\n`video_watermark` requires an overlay + re-encode (no stream-copy escape \u2014 overlay = pixel modification).\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\n**Input groups.** The `video` group is listed on a staging worker-direct\nproof of 2026-12-24: each measured resolution band's ceiling finished inside\nthe served cap (row in `availability/staging-verification-log.yaml`). The\n`video_webm` group is not served yet: on the same image its staging runs at\nthe band ceilings were killed at the worker's 600 s encode cap with no\noutput, and the cause is not measured\n(`schemas/manifest-divergence-register.yaml`). Each group's `availability`\ntag is the value; this text gives the reason. The 2026-09-15 withdrawal at\nthe old resolution-blind PT5M ceiling is recorded in the CHANGELOG entry\nfor 2.203.0.\n",
+      "description": "Apply an image overlay onto a base video\nasset. Multi-input role-based:\nexactly one input with `role: base` (the source video) + exactly\none with `role: overlay` (the watermark image). Each input is a\na multi-input source \u2014 an external_import handle, a vault connection,\nor an upstream `job_output` (uploads are NOT referenced directly\ninside inputs[]). To use an uploaded base or overlay, feed it through\na `passthrough` source job and reference it via `{ type: job_output,\nfrom: <id> }` (per ticket 4som89Uh).\n\n**Dedicated operation, not an extension of `image_watermark`.**\n`image_watermark` handles image-on-image overlay only.\n`video_watermark` requires an overlay + re-encode (no stream-copy escape \u2014 overlay = pixel modification).\n\n**Audio passthrough.** The base video's audio stream is preserved\nunchanged (stream-copied) \u2014 the watermark applies to the visual\ntrack only.\n\n**Input groups.** The `video` group is listed on a staging worker-direct\nproof of 2026-12-24: each measured resolution band's ceiling finished inside\nthe served cap (row in `availability/staging-verification-log.yaml`). The\n`video_webm` group is listed on a staging worker-direct proof of the same\ndate: its band ceilings are ruled (basis `ruled`) from rule-basis WebM runs at the\napplied function memory. The le_720p ceiling is confirmed by a set of three runs at\nthat ceiling (row at the end of `availability/staging-verification-log.yaml`).\nEach group's `availability`\ntag is the value; this text gives the reason. The 2026-09-15 withdrawal at\nthe old resolution-blind PT5M ceiling is recorded in the CHANGELOG entry\nfor 2.203.0.\n",
       "features": {
         "multi_overlay_stack": {
           "availability": "planned",
@@ -6188,7 +6374,7 @@
           }
         },
         "video_webm": {
-          "availability": "planned",
+          "availability": "beta",
           "mimes": [
             "video/webm"
           ],
@@ -6255,7 +6441,7 @@
               }
             },
             "short_form": {
-              "availability": "planned",
+              "availability": "beta",
               "ceiling_basis": {
                 "max_input_duration": "unproven",
                 "max_input_size_bytes": "unproven"
@@ -6270,31 +6456,21 @@
                   "basis": "not_served"
                 },
                 "le_720p": {
-                  "basis": "measured",
+                  "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M36S"
-                  },
-                  "derivation": {
-                    "cap_s": 504,
-                    "intercept_s": -0.9,
-                    "slope_s_per_s": 2.336
+                    "max_input_duration": "PT2M10S"
                   }
                 },
                 "p1080": {
-                  "basis": "measured",
+                  "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT1M35S"
-                  },
-                  "derivation": {
-                    "cap_s": 504,
-                    "intercept_s": 1.2,
-                    "slope_s_per_s": 5.262
+                    "max_input_duration": "PT55S"
                   }
                 },
                 "unknown": {
                   "basis": "ruled",
                   "constraints": {
-                    "max_input_duration": "PT3M36S"
+                    "max_input_duration": "PT55S"
                   }
                 }
               }
@@ -6412,6 +6588,22 @@
       }
     ]
   },
+  "probed_uploads": {
+    "mime_prefixes": [
+      "video/",
+      "audio/"
+    ],
+    "mimes": [
+      "application/pdf",
+      "application/epub+zip",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.oasis.opendocument.text",
+      "application/vnd.oasis.opendocument.spreadsheet",
+      "application/vnd.oasis.opendocument.presentation"
+    ]
+  },
   "request_capabilities": {
     "accepted_quote": {
       "availability": "planned"
@@ -6423,7 +6615,7 @@
       "availability": "planned"
     }
   },
-  "schema_version": "2.258.0",
+  "schema_version": "2.261.0",
   "source_commit": null,
   "user_tier": null,
   "workflow_features": {

@@ -4,7 +4,7 @@
  * CODE GENERATED — DO NOT EDIT.
  * Source: compression_contracts availability/availability.json,
  * operation-capabilities/operation-capabilities.json, chains/operation-chains.json
- * and schemas/availability-ladder.yaml (contract spec 2.258.0).
+ * and schemas/availability-ladder.yaml (contract spec 2.261.0).
  * Regenerate with: scripts/generate.py.
  */
 
@@ -45,6 +45,7 @@ namespace Gisl\Generated\Operations;
  *     input_model: string,
  *     min_inputs: int|null,
  *     max_inputs: int|null,
+ *     max_outputs: int|null,
  *     roles: array<string, array{min: int, max: int}>,
  *     sole_op: bool,
  *     accepts: list<string>,
@@ -69,7 +70,7 @@ final class OperationFacts
     /**
      * The contract spec version these facts were read from.
      */
-    public const SCHEMA_VERSION = '2.258.0';
+    public const SCHEMA_VERSION = '2.261.0';
 
     /**
      * Every operation's facts, keyed by operation name. A mime group's `availability` is RESOLVED: the most cautious of the operation's and the group's declared values.
@@ -82,6 +83,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 50,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['*'],
@@ -95,6 +97,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 2,
+            'max_outputs' => null,
             'roles' => ['base' => ['min' => 1, 'max' => 1], 'overlay' => ['min' => 1, 'max' => 1]],
             'sole_op' => true,
             'accepts' => ['audio', 'video'],
@@ -154,10 +157,11 @@ final class OperationFacts
             ],
         ],
         'audio_to_video' => [
-            'availability' => 'planned',
+            'availability' => 'beta',
             'input_model' => 'multi',
             'min_inputs' => 1,
             'max_inputs' => 2,
+            'max_outputs' => null,
             'roles' => ['base' => ['min' => 1, 'max' => 1], 'overlay' => ['min' => 0, 'max' => 1]],
             'sole_op' => true,
             'accepts' => ['audio'],
@@ -166,17 +170,17 @@ final class OperationFacts
             'options' => [],
             'mime_groups' => [
                 'audio' => [
-                    'availability' => 'planned',
+                    'availability' => 'beta',
                     'declared_availability' => null,
                     'mimes' => [
                         'audio/mpeg', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/flac', 'audio/ogg', 'audio/opus',
                         'audio/mp4', 'audio/x-m4a',
                     ],
-                    'limits' => [],
+                    'limits' => ['input_size_bound' => 'processing_time'],
                     'ceiling_basis' => [],
                     'options' => [
                         'background_color' => ['default' => '#000000'],
-                        'framerate' => ['default' => 2, 'min' => 1, 'max' => 60],
+                        'framerate' => ['default' => 2, 'min' => 1, 'max' => 2],
                         'image_fit' => ['default' => 'contain'],
                         'output_format' => ['default' => 'mp4'],
                         'output_resolution' => ['default' => 'hd_720p'],
@@ -190,6 +194,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['audio', 'video'],
@@ -232,6 +237,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['audio', 'document', 'image', 'video'],
@@ -474,6 +480,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['audio', 'document', 'image', 'video'],
@@ -609,6 +616,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 2,
+            'max_outputs' => null,
             'roles' => ['base' => ['min' => 1, 'max' => 1], 'transition_mask' => ['min' => 1, 'max' => 1]],
             'sole_op' => true,
             'accepts' => ['video'],
@@ -638,6 +646,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 9,
+            'max_outputs' => null,
             'roles' => ['base' => ['min' => 1, 'max' => 1], 'overlay' => ['min' => 1, 'max' => 8]],
             'sole_op' => true,
             'accepts' => ['image'],
@@ -713,6 +722,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 10,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['audio', 'image', 'video'],
@@ -815,6 +825,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['*'],
@@ -828,6 +839,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['image'],
@@ -851,6 +863,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => 200,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['audio', 'document', 'image', 'video'],
@@ -920,6 +933,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['image'],
@@ -997,6 +1011,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['document', 'image', 'video'],
@@ -1106,6 +1121,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => false,
             'accepts' => ['document', 'image', 'video'],
@@ -1156,6 +1172,7 @@ final class OperationFacts
             'input_model' => 'single',
             'min_inputs' => null,
             'max_inputs' => null,
+            'max_outputs' => null,
             'roles' => [],
             'sole_op' => true,
             'accepts' => ['video'],
@@ -1212,6 +1229,7 @@ final class OperationFacts
             'input_model' => 'multi',
             'min_inputs' => 2,
             'max_inputs' => 2,
+            'max_outputs' => null,
             'roles' => ['base' => ['min' => 1, 'max' => 1], 'overlay' => ['min' => 1, 'max' => 1]],
             'sole_op' => true,
             'accepts' => ['video'],
@@ -1235,8 +1253,8 @@ final class OperationFacts
                     'per_input_options' => [],
                 ],
                 'video_webm' => [
-                    'availability' => 'planned',
-                    'declared_availability' => 'planned',
+                    'availability' => 'beta',
+                    'declared_availability' => 'beta',
                     'mimes' => ['video/webm'],
                     'limits' => [],
                     'ceiling_basis' => [],
@@ -1290,7 +1308,7 @@ final class OperationFacts
                     'audio/mpeg', 'audio/aac', 'audio/wav', 'audio/x-wav', 'audio/flac', 'audio/ogg', 'audio/opus',
                     'audio/mp4', 'audio/x-m4a',
                 ],
-                'availability' => 'planned',
+                'availability' => 'beta',
             ],
         ],
         'audio_watermark' => [
@@ -1414,7 +1432,7 @@ final class OperationFacts
         ],
         'video_watermark' => [
             'video' => ['mimes' => ['video/mp4'], 'availability' => 'beta'],
-            'video_webm' => ['mimes' => ['video/webm'], 'availability' => 'planned'],
+            'video_webm' => ['mimes' => ['video/webm'], 'availability' => 'beta'],
         ],
     ];
 
@@ -1754,9 +1772,9 @@ final class OperationFacts
             'operation' => 'audio_to_video',
             'mime_group' => 'audio',
             'output_mime' => 'video/mp4',
-            'availability' => 'planned',
+            'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [5, 21, 36, 58, 69, 83, 103, 119, 134, 137, 139]],
+            'feeds' => ['planned' => [5, 21, 69, 134], 'beta' => [36, 58, 83, 103, 119, 137, 139]],
         ],
         [
             'label' => 'audio_watermark.audio:preserves',
@@ -2125,7 +2143,7 @@ final class OperationFacts
             'output_mime' => 'audio/mpeg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [0, 7, 16], 'stable' => [30, 62, 86], 'beta' => [97]],
+            'feeds' => ['planned' => [0, 16], 'beta' => [7, 97], 'stable' => [30, 62, 86]],
         ],
         [
             'label' => 'compress.audio:original',
@@ -2134,7 +2152,7 @@ final class OperationFacts
             'output_mime' => 'audio/aac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [1, 8, 17], 'stable' => [31, 63, 87], 'beta' => [98]],
+            'feeds' => ['planned' => [1, 17], 'beta' => [8, 98], 'stable' => [31, 63, 87]],
         ],
         [
             'label' => 'compress.audio:original',
@@ -2143,7 +2161,7 @@ final class OperationFacts
             'output_mime' => 'audio/ogg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [3, 12, 19], 'stable' => [32, 64, 89], 'beta' => [99]],
+            'feeds' => ['planned' => [3, 19], 'beta' => [12, 99], 'stable' => [32, 64, 89]],
         ],
         [
             'label' => 'compress.audio:original',
@@ -2152,7 +2170,7 @@ final class OperationFacts
             'output_mime' => 'audio/flac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [4, 11, 20], 'stable' => [33, 65, 90], 'beta' => [100]],
+            'feeds' => ['planned' => [4, 20], 'beta' => [11, 100], 'stable' => [33, 65, 90]],
         ],
         [
             'label' => 'compress.audio:original',
@@ -2161,7 +2179,7 @@ final class OperationFacts
             'output_mime' => 'audio/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [14], 'stable' => [35, 67], 'beta' => [91, 102]],
+            'feeds' => ['beta' => [14, 91, 102], 'stable' => [35, 67]],
         ],
         [
             'label' => 'compress.audio:mp3',
@@ -2170,7 +2188,7 @@ final class OperationFacts
             'output_mime' => 'audio/mpeg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [0, 7, 16], 'stable' => [30, 62, 86], 'beta' => [97]],
+            'feeds' => ['planned' => [0, 16], 'beta' => [7, 97], 'stable' => [30, 62, 86]],
         ],
         [
             'label' => 'compress.audio:aac',
@@ -2179,7 +2197,7 @@ final class OperationFacts
             'output_mime' => 'audio/aac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [1, 8, 17], 'stable' => [31, 63, 87], 'beta' => [98]],
+            'feeds' => ['planned' => [1, 17], 'beta' => [8, 98], 'stable' => [31, 63, 87]],
         ],
         [
             'label' => 'compress.audio:ogg',
@@ -2188,7 +2206,7 @@ final class OperationFacts
             'output_mime' => 'audio/ogg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [3, 12, 19], 'stable' => [32, 64, 89], 'beta' => [99]],
+            'feeds' => ['planned' => [3, 19], 'beta' => [12, 99], 'stable' => [32, 64, 89]],
         ],
         [
             'label' => 'compress.audio:opus',
@@ -2197,7 +2215,7 @@ final class OperationFacts
             'output_mime' => 'audio/ogg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [3, 12, 19], 'stable' => [32, 64, 89], 'beta' => [99]],
+            'feeds' => ['planned' => [3, 19], 'beta' => [12, 99], 'stable' => [32, 64, 89]],
         ],
         [
             'label' => 'compress.audio:flac',
@@ -2206,7 +2224,7 @@ final class OperationFacts
             'output_mime' => 'audio/flac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [4, 11, 20], 'stable' => [33, 65, 90], 'beta' => [100]],
+            'feeds' => ['planned' => [4, 20], 'beta' => [11, 100], 'stable' => [33, 65, 90]],
         ],
         [
             'label' => 'compress.audio:wav',
@@ -2215,7 +2233,7 @@ final class OperationFacts
             'output_mime' => 'audio/wav',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [2, 9, 18], 'stable' => [34, 66, 88], 'beta' => [101]],
+            'feeds' => ['planned' => [2, 18], 'beta' => [9, 101], 'stable' => [34, 66, 88]],
         ],
         [
             'label' => 'compress.video:original',
@@ -2233,7 +2251,7 @@ final class OperationFacts
             'output_mime' => 'video/webm',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 70, 135, 138, 140], 'stable' => [37, 59, 84, 120], 'beta' => [104]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'stable' => [37, 59, 84, 120], 'beta' => [104, 140]],
         ],
         [
             'label' => 'compress.video:original',
@@ -2521,7 +2539,7 @@ final class OperationFacts
             'output_mime' => 'video/webm',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 70, 135, 138, 140], 'stable' => [37, 59, 84, 120], 'beta' => [104]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'stable' => [37, 59, 84, 120], 'beta' => [104, 140]],
         ],
         [
             'label' => 'convert.video:mp4',
@@ -2539,7 +2557,7 @@ final class OperationFacts
             'output_mime' => 'video/webm',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 70, 135, 138, 140], 'stable' => [37, 59, 84, 120], 'beta' => [104]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'stable' => [37, 59, 84, 120], 'beta' => [104, 140]],
         ],
         [
             'label' => 'convert.video:ogg',
@@ -2593,7 +2611,7 @@ final class OperationFacts
             'output_mime' => 'video/webm',
             'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 70, 135, 138, 140], 'beta' => [37, 59, 84, 104, 120]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'beta' => [37, 59, 84, 104, 120, 140]],
         ],
         [
             'label' => 'convert.video_quicktime:ogg',
@@ -2638,7 +2656,7 @@ final class OperationFacts
             'output_mime' => 'audio/mpeg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [0, 7, 16], 'stable' => [30, 62, 86], 'beta' => [97]],
+            'feeds' => ['planned' => [0, 16], 'beta' => [7, 97], 'stable' => [30, 62, 86]],
         ],
         [
             'label' => 'convert.audio:aac',
@@ -2647,7 +2665,7 @@ final class OperationFacts
             'output_mime' => 'audio/aac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [1, 8, 17], 'stable' => [31, 63, 87], 'beta' => [98]],
+            'feeds' => ['planned' => [1, 17], 'beta' => [8, 98], 'stable' => [31, 63, 87]],
         ],
         [
             'label' => 'convert.audio:ogg',
@@ -2656,7 +2674,7 @@ final class OperationFacts
             'output_mime' => 'audio/ogg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [3, 12, 19], 'stable' => [32, 64, 89], 'beta' => [99]],
+            'feeds' => ['planned' => [3, 19], 'beta' => [12, 99], 'stable' => [32, 64, 89]],
         ],
         [
             'label' => 'convert.audio:opus',
@@ -2665,7 +2683,7 @@ final class OperationFacts
             'output_mime' => 'audio/ogg',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [3, 12, 19], 'stable' => [32, 64, 89], 'beta' => [99]],
+            'feeds' => ['planned' => [3, 19], 'beta' => [12, 99], 'stable' => [32, 64, 89]],
         ],
         [
             'label' => 'convert.audio:flac',
@@ -2674,7 +2692,7 @@ final class OperationFacts
             'output_mime' => 'audio/flac',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [4, 11, 20], 'stable' => [33, 65, 90], 'beta' => [100]],
+            'feeds' => ['planned' => [4, 20], 'beta' => [11, 100], 'stable' => [33, 65, 90]],
         ],
         [
             'label' => 'convert.audio:wav',
@@ -2683,7 +2701,7 @@ final class OperationFacts
             'output_mime' => 'audio/wav',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [2, 9, 18], 'stable' => [34, 66, 88], 'beta' => [101]],
+            'feeds' => ['planned' => [2, 18], 'beta' => [9, 101], 'stable' => [34, 66, 88]],
         ],
         [
             'label' => 'convert.document_pdf:png',
@@ -2800,7 +2818,7 @@ final class OperationFacts
             'output_mime' => 'video/webm',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 70, 135, 138, 140], 'stable' => [37, 59, 84, 120], 'beta' => [104]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'stable' => [37, 59, 84, 120], 'beta' => [104, 140]],
         ],
         [
             'label' => 'merge.video:video',
@@ -2818,7 +2836,7 @@ final class OperationFacts
             'output_mime' => 'audio/mp4',
             'availability' => 'stable',
             'terminal_only' => false,
-            'feeds' => ['planned' => [14], 'stable' => [35, 67], 'beta' => [91, 102]],
+            'feeds' => ['beta' => [14, 91, 102], 'stable' => [35, 67]],
         ],
         [
             'label' => 'merge.audio_m4a:audio',
@@ -2827,7 +2845,7 @@ final class OperationFacts
             'output_mime' => 'audio/mp4',
             'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [14], 'beta' => [35, 67, 91, 102]],
+            'feeds' => ['beta' => [14, 35, 67, 91, 102]],
         ],
         [
             'label' => 'render_variants.image:preserves',
@@ -3248,9 +3266,9 @@ final class OperationFacts
             'operation' => 'video_watermark',
             'mime_group' => 'video_webm',
             'output_mime' => 'video/webm',
-            'availability' => 'planned',
+            'availability' => 'beta',
             'terminal_only' => false,
-            'feeds' => ['planned' => [6, 22, 37, 59, 70, 84, 104, 120, 135, 138, 140]],
+            'feeds' => ['planned' => [6, 22, 70, 135, 138], 'beta' => [37, 59, 84, 104, 120, 140]],
         ],
     ];
 
